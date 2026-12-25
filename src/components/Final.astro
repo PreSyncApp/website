@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets'
+import base from '../assets/brand/logo-base.webp'
+import spin from '../assets/brand/logo-spin.webp'
+import play from '../assets/brand/play.webp'
+import { download, version } from '../data/site'
+---
+<section class="final" id="download" aria-labelledby="final-title">
+  <div class="wrap">
+    <div class="logo" data-spin={spin.src} aria-hidden="true"><Image src={base} alt="" width={380} densities={[1, 2]} /><Image class="tri" src={play} alt="" width={170} densities={[1, 2]} /></div>
+    <h2 id="final-title">Make your presence yours.</h2>
+    <p class="lead">Your music. Your games. Your identity. All in one place.</p>
+    <a class="btn main big" href={download.href} download>Get PreSync</a>
+    <p class="small meta">Version {version} for Windows 11, {download.size}. Not code-signed yet, so Windows may ask before it opens.</p>
+    <details class="small"><summary>Verify the download</summary><p>{download.name}<br />SHA-256 <code>{download.sha256}</code></p></details>
+  </div>
+</section>
+<script>
+  // The turning logo loads when it comes into view and plays once. Afterwards the still one is back.
+  const box = document.querySelector<HTMLElement>('.final .logo')!
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver((l, o) => {
+    if (!l.some((e) => e.isIntersecting)) return
+    o.disconnect()
+    const i = new Image(); i.src = box.dataset.spin!; i.alt = ''
+    // The clip still has the play button where the first logo had it, so it slides there before the turn and back after.
+    i.className = 'spin'; i.decode().then(() => { box.classList.add('ready'); setTimeout(() => { box.append(i); box.classList.add('turning') }, 340); setTimeout(() => box.classList.remove('turning', 'ready'), 4240) }, () => {})
+  }, { threshold: 0.6 }).observe(box)
+</script>
+<style>
+  .final { position: relative; overflow: clip; padding-block: clamp(80px, 9vw, 140px) clamp(96px, 12vw, 180px); text-align: center; background: radial-gradient(60% 56% at 50% 30%, color-mix(in srgb, var(--accent2) 15%, transparent), transparent); }
+  .logo { position: relative; width: clamp(240px, 27vw, 380px); aspect-ratio: 1; margin: 0 auto clamp(28px, 4vw, 52px); } .logo > :global(img) { width: 100%; }
+  .logo > :global(.tri) { position: absolute; left: 30.64%; top: 25.64%; width: 44.29%; height: 48.72%; transition: transform 320ms var(--ease); } .logo:global(.ready) > :global(.tri) { transform: translateX(9.18%); }
+  /* The clip has the pack's night blue behind it, which lightening drops. 512 px frame, 426 px ring. */
+  .logo > :global(.spin) { position: absolute; inset: -10%; width: 120%; max-width: none; mix-blend-mode: lighten; opacity: 0; mask: radial-gradient(closest-side, #000 86%, transparent); }
+  .logo:global(.turning) > :global(.spin) { opacity: 1; } .logo:global(.turning) > :global(img:not(.spin)) { opacity: 0; }
+  h2 { font-size: clamp(44px, 7.4vw, 112px); line-height: 0.98; letter-spacing: -0.05em; }
+  .lead { margin-top: 22px; } .big { min-height: 60px; padding: 0 36px; font-size: 19px; margin-top: 36px; }
+  .meta { margin-top: 20px; color: var(--faint); }
+  details { margin-top: 10px; color: var(--faint); } summary { display: inline-block; cursor: pointer; padding: 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #ffffff40; } details p { margin-top: 6px; overflow-wrap: anywhere; } code { font: 13px/1.6 'Cascadia Mono', ui-monospace, Consolas, monospace; }
+</style>

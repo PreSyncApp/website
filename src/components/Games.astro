@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets'
+import peak from '../assets/art/peak.png'
+import games from '../assets/app/games-tall.png'
+---
+<section class="games" aria-labelledby="games-title">
+  <div class="wrap">
+    <div class="words">
+      <h2 id="games-title">Games. <span>Start one. That is all.</span></h2>
+      <p class="lead">Start a game from Steam, Epic Games, GOG, Ubisoft, EA, Riot, Battle.net, Rockstar or Xbox. PreSync checks it against more than 21,000 known games, picks the right icon and starts the timer.</p>
+    </div>
+    <div class="shots">
+      <Image class="window" src={games} alt="PreSync's Games page: Adopt Me!, a Roblox experience by Uplift Games, is live above Fortnite, Roblox, Minecraft and other games." widths={[900, 1400, 2000, 2560]} sizes="(max-width: 899px) 180vw, 1180px" quality={84} />
+      <!-- The question as the app draws it, with its own two answers. -->
+      <div class="ask">
+        <Image src={peak} alt="" width={52} densities={[1, 2]} />
+        <div class="q" role="status"><b>Is PEAK a game?</b><span>The file name matches a known game. PreSync remembers your answer.</span></div>
+        <button class="btn slim no" data-say="PEAK is ignored from now on.">No</button><button class="btn slim main" data-say="PEAK added.">It’s a game</button><button class="btn slim no" data-again hidden>Ask again</button>
+      </div>
+    </div>
+    <dl class="notes">
+      <div><dt>It asks instead of guessing.</dt><dd>When a program only looks like a game, nothing goes live. PreSync asks you once and remembers the answer.</dd></div>
+      <div><dt>Down to the experience.</dt><dd>In Roblox, your card names the experience you are in, who made it and how long you have been there.</dd></div>
+      <div><dt>A look for every game.</dt><dd>Give one game its own text, artwork, timer and buttons, or let them all follow a single design.</dd></div>
+    </dl>
+  </div>
+</section>
+<script>
+  const ask = document.querySelector<HTMLElement>('.ask')!, [title, text] = [...ask.querySelectorAll<HTMLElement>('.q > *')], again = ask.querySelector<HTMLButtonElement>('[data-again]')!
+  const answers = [...ask.querySelectorAll<HTMLButtonElement>('[data-say]')], question = title.textContent
+  const turn = (said?: string) => { title.textContent = said ?? question; again.hidden = !said; text.hidden = !!said; answers.forEach((b) => (b.hidden = !!said)); (said ? again : answers[1]).focus({ preventScroll: true }) }
+  answers.forEach((b) => b.addEventListener('click', () => turn(b.dataset.say)))
+  again.addEventListener('click', () => turn())
+</script>
+<style>
+  .games { padding-block: clamp(80px, 11vw, 170px); overflow: clip; background: linear-gradient(var(--bg), var(--deep) 30%, var(--deep) 70%, var(--bg)); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(40px, 6vw, 96px); align-items: start; }
+  .words { grid-area: 1 / 1; } .words .lead { margin-top: 24px; }
+  .notes { grid-area: 2 / 1; margin-top: 44px; } .notes div { padding: 20px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; margin-bottom: 4px; } dd { color: var(--soft); font-size: 16px; text-wrap: pretty; }
+  .shots { grid-area: 1 / 2 / 3; position: relative; align-self: center; }
+  /* The capture runs off the page on the right, so the running game stays large. */
+  .shots :global(.window) { width: 1180px; max-width: none; }
+  .ask { position: absolute; left: -9%; bottom: -44px; width: min(600px, 88%); min-height: 92px; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 20px; background: var(--tile); box-shadow: 0 0 0 1px #ffffff1f, 0 40px 70px -18px #000000e6; }
+  .ask :global(img) { flex: none; border-radius: 12px; }
+  .q { flex: 1; min-width: 0; } .q b { display: block; font-weight: 600; line-height: 1.35; } .q span { display: block; font-size: 14px; line-height: 1.4; color: var(--soft); text-wrap: pretty; } .q [hidden], .ask [hidden] { display: none; }
+  .no { background: var(--fill2); }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    .shots :global(.window) { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; } @keyframes slide { from { transform: translateX(110px); } }
+    .ask { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
+  } }
+  @media (max-width: 899px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); } .words, .shots, .notes { grid-area: auto; }
+    .shots { margin-top: 48px; } .shots :global(.window) { width: 172vw; } .ask { position: relative; left: 0; bottom: 0; width: min(600px, 100%); margin-top: -24px; } .notes { margin-top: 56px; }
+  }
+  @media (max-width: 599px) {
+    .ask { flex-wrap: wrap; } .q { flex-basis: calc(100% - 66px); } .ask .btn { flex: 1; min-height: 44px; }
+  }
+</style>

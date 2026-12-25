@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets'
+import Base from '../layouts/Base.astro'
+import ring from '../assets/brand/ring.webp'
+---
+<Base index={false} title="Page not found · PreSync" description="This page does not exist.">
+  <section class="wrap lost"><div class="ring"><Image src={ring} alt="" width={420} densities={[1, 2]} loading="eager" /><p>404</p></div><h1>Nothing is playing here.</h1><p class="lead">This page does not exist, or it has moved.</p><a class="btn main" href="/">Back to PreSync</a></section>
+</Base>
+<style>
+  .lost { min-height: 86svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-block: calc(var(--nav) + 40px) 80px; } .ring { position: relative; width: min(62vw, 300px); margin-bottom: 40px; } .ring p { position: absolute; inset: 0; display: grid; place-items: center; font-size: 60px; font-weight: 600; letter-spacing: -0.05em; }
+  h1 { font-size: clamp(38px, 5.4vw, 68px); line-height: 1.04; letter-spacing: -0.042em; } .lead { margin: 18px 0 32px; }
+</style>

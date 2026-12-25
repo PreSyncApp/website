@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets'
+import DiscordCard from './DiscordCard.astro'
+import { clock } from '../lib/tile'
+import { playlist as tracks } from '../data/tracks'
+import Mark from './Mark.astro'
+---
+<section class="music" id="features" aria-labelledby="music-title">
+  <div class="light" aria-hidden="true">{tracks.map((t, i) => <i class:list={{ on: i === 0 }} style={`--c:${t.light}`}></i>)}</div>
+  <div class="wrap">
+    <div class="sleeve">
+      <div class="covers">{tracks.map((t, i) => <Image class:list={{ on: i === 0 }} src={t.art} alt="" widths={[480, 760, 1000]} sizes="(max-width: 899px) 84vw, 540px" quality={86} />)}</div>
+      <div class="card"><DiscordCard kind={`Listening to ${tracks[0].on}`} lines={[tracks[0].title, tracks[0].artist, tracks[0].album]} badge={tracks[0].by} at={tracks[0].at} len={tracks[0].len}>{tracks.map((t, i) => <Image class:list={['mini', { on: i === 0 }]} src={t.art} alt="" width={88} densities={[1, 2]} />)}</DiscordCard></div>
+      <div class="badges" hidden>{tracks.map((t) => <Mark id={t.by} round />)}</div>
+    </div>
+    <div class="words">
+      <h2 id="music-title">Music. <span>Whatever you play, live on your profile.</span></h2>
+      <p class="lead">PreSync listens to Windows, not to one service. Press play in your usual player, and the title, artist, cover and exact position reach Discord by themselves. Pause, and the card clears.</p>
+      <div class="list" role="group" aria-label="Choose what plays">
+        {tracks.map((t, i) => <button aria-pressed={i === 0 ? 'true' : 'false'} data-track={JSON.stringify({ title: t.title, artist: t.artist, album: t.album, len: t.len, at: t.at, on: t.on })}><b>{t.title}</b><span>{t.artist}</span><span class="num">{clock(t.len)}</span></button>)}
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>32 players by name</dt><dd>Among them Spotify, Apple Music, YouTube Music, TIDAL, Deezer, SoundCloud, Amazon Music and Qobuz. Any app that uses the Windows media controls can show too.</dd></div>
+      <div><dt>Covers, found for you</dt><dd>Discord cannot read the cover on your PC. PreSync looks for the public one at Apple, then Deezer. You can turn this off.</dd></div>
+      <div><dt>Private by default</dt><dd>Videos and unknown browser tabs stay hidden. Only recognized music sites show, unless you decide otherwise.</dd></div>
+    </dl>
+  </div>
+</section>
+<script>
+  import { field, play } from '../scripts/cards'
+  const root = document.querySelector<HTMLElement>('.music')!, card = root.querySelector<HTMLElement>('.dc')!, buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-track]')]
+  const badges = [...root.querySelectorAll('.badges .mark')], groups = ['.covers img', '.mini', '.light i'].map((s) => [...root.querySelectorAll(s)])
+  buttons.forEach((b, i) => b.addEventListener('click', () => {
+    const t = JSON.parse(b.dataset.track!)
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    groups.forEach((g) => g.forEach((x, k) => x.classList.toggle('on', k === i)))
+    field(card, 'kind').textContent = `Listening to ${t.on}`
+    ;[t.title, t.artist, t.album].forEach((v, k) => (field(card, `line${k}`).textContent = v))
+    card.querySelector('.little')!.replaceChildren(badges[i].cloneNode(true))
+    play(card, t.at, t.len)
+  }))
+</script>
+<style>
+  .music { position: relative; padding-block: clamp(90px, 12vw, 180px); overflow: clip; }
+  .light i { position: absolute; left: -12%; top: 2%; width: 76%; height: 84%; background: radial-gradient(closest-side, var(--c), transparent); opacity: 0; transition: opacity 900ms; } .light i.on { opacity: 0.34; }
+  .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(48px, 8vw, 128px); align-items: center; }
+  .sleeve { position: relative; max-width: 540px; padding-bottom: 76px; }
+  .covers { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; box-shadow: 0 50px 90px -24px #000000b3; background: #101628; }
+  .covers :global(img), .card :global(.mini) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 620ms; } .covers :global(img.on), .card :global(.mini.on) { opacity: 1; }
+  .card { position: absolute; right: -9%; bottom: 0; width: min(372px, 88%); } .card :global(.big) { position: relative; aspect-ratio: 1; }
+  .card :global(.big img) { border-radius: 10px; }
+  .words .lead { margin-top: 24px; }
+  .list { margin-top: 34px; }
+  .list button { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 20px; width: 100%; padding: 15px 0 15px 26px; border-top: 1px solid var(--line); transition: color 200ms; }
+  .list button:last-child { border-bottom: 1px solid var(--line); }
+  .list b { font-weight: 600; font-size: 20px; letter-spacing: -0.02em; color: #c5cad5; transition: color 200ms; } .list span { color: var(--soft); font-size: 15px; } .list .num { grid-area: 1 / 2 / 3; align-self: center; }
+  /* The logo's ball marks what plays. */
+  .list button::before { content: ''; position: absolute; left: 0; top: 24px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff, color-mix(in srgb, var(--logo) 82%, #7f8ba3)); transform: scale(0); transition: transform 360ms var(--ease); }
+  .list [aria-pressed='true']::before { transform: none; } .list [aria-pressed='true'] b, .list button:hover b { color: var(--text); }
+  .facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 4vw, 64px); margin-top: clamp(64px, 8vw, 120px); }
+  dt { font-weight: 600; margin-bottom: 6px; } dd { color: var(--soft); font-size: 16px; text-wrap: pretty; }
+  @media (max-width: 899px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: 56px; } .words { order: -1; } .sleeve { margin-inline: auto; width: 100%; } .card { right: -2%; }
+    .facts { grid-template-columns: 1fr; margin-top: 0; } .light i { left: -40%; width: 180%; top: 20%; height: 60%; }
+  }
+</style>

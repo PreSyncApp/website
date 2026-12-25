@@ -1,0 +1,12 @@
+---
+// The official logo in two layers, as in the app: the ring stays silver, the play button and ball take the theme's colour.
+import play from '../assets/brand/mark-play.webp'
+import ring from '../assets/brand/mark-ring.webp'
+const { size = 30 } = Astro.props
+---
+<span class="logo" style={`--s:${size}px;--play:url(${play.src})`} aria-hidden="true"><img src={ring.src} width={size} height={size} alt="" /><i></i></span>
+<style>
+  .logo { position: relative; display: block; width: var(--s); height: var(--s); flex: none; }
+  img, i { position: absolute; inset: 0; width: 100%; height: 100%; }
+  i { background: var(--play) center / 100%, var(--logo); background-blend-mode: multiply; mask: var(--play) center / 100%; }
+</style>

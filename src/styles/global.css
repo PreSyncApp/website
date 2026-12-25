@@ -1,0 +1,94 @@
+/* Same typeface, curve, radii and "statement, then grey" headings as the app (src/app.css in PreSync). */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('/fonts/inter.woff2') format('woff2'); }
+/* Keeps the lines where Inter will put them while it loads. */
+@font-face { font-family: 'Inter fallback'; src: local('Arial'); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
+
+:root {
+  /* Replaced by src/scripts/theme.ts when a visitor picks a theme. */
+  --bg: #0a0e1b; --accent: #e6eef7; --accent2: #8fa3c4; --on-accent: #101114; --logo: #fff;
+  --deep: color-mix(in srgb, var(--bg) 62%, #000);
+  --tile: color-mix(in srgb, var(--bg) 91%, #fff);
+  --accent-ink: color-mix(in srgb, var(--accent) 72%, #fff);
+  --text: #f5f7fb; --soft: #a4abba; --faint: #8b93a5;
+  --line: #ffffff1a; --fill: #ffffff12; --fill2: #ffffff1f; --edge: #ffffff3d;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gut: clamp(20px, 4.5vw, 64px);
+  --nav: 68px;
+  color-scheme: dark;
+  font: 400 17px/1.5 Inter, 'Inter fallback', system-ui, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+  scroll-padding-top: calc(var(--nav) + 12px);
+  -webkit-text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+h1, h2 { font-weight: 600; text-wrap: balance; }
+h2 { font-size: clamp(36px, 4.9vw, 68px); line-height: 1.04; letter-spacing: -0.038em; }
+/* The grey half moves to the next line as a whole. */
+h2 span { color: var(--soft); display: inline-block; }
+h3 { font-weight: 600; font-size: 17px; line-height: 1.4; }
+.lead { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.48; letter-spacing: -0.015em; color: var(--soft); text-wrap: pretty; }
+.soft { color: var(--soft); }
+.small { font-size: 14px; line-height: 1.5; letter-spacing: -0.005em; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { width: min(100%, 1360px); margin-inline: auto; padding-inline: var(--gut); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.link { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.link:hover { text-decoration-color: currentColor; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 26px; border-radius: 99px; font-size: 17px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 160ms, color 160ms, box-shadow 160ms, transform 160ms var(--ease); }
+.btn:active { transform: scale(0.97); }
+.btn.main { background: var(--accent); color: var(--on-accent); }
+.btn.line { box-shadow: inset 0 0 0 1px var(--edge); }
+.btn.slim { min-height: 40px; padding: 0 18px; font-size: 15px; }
+@media (hover: hover) {
+  .btn.main:hover { background: color-mix(in srgb, var(--accent) 86%, #fff); }
+  .btn.line:hover { background: var(--fill); box-shadow: inset 0 0 0 1px #ffffff66; }
+}
+
+/* An app window. The capture already holds its own title bar. */
+.window { border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 1px #ffffff1f, 0 50px 110px -30px #000000d9, 0 20px 44px -18px #00000099; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(44px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+/* A picked theme spreads from the button. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+}
+@media (prefers-contrast: more) { :root { --soft: #d5d9e2; --faint: #d5d9e2; --line: #ffffff66; } }
+
+/* Text pages: documentation, changelog, privacy, terms. */
+.doc { max-width: 760px; padding-block: calc(var(--nav) + clamp(48px, 9vw, 112px)) clamp(80px, 12vw, 160px); }
+.doc h1 { font-size: clamp(44px, 6.4vw, 76px); line-height: 1.03; letter-spacing: -0.042em; }
+.doc .lead { margin-top: 20px; }
+.doc h2 { font-size: clamp(26px, 2.8vw, 34px); letter-spacing: -0.028em; line-height: 1.15; margin: 72px 0 16px; }
+.doc h3 { font-size: 19px; margin: 34px 0 6px; }
+.doc :is(p, li, dd) { color: #c5cad5; text-wrap: pretty; }
+.doc p + p { margin-top: 14px; }
+.doc :is(ul, ol):not([class]) { margin-top: 14px; display: grid; gap: 10px; padding-left: 22px; }
+.doc ul:not([class]) { list-style: disc; } .doc ol:not([class]) { list-style: decimal; }
+.doc li::marker { color: var(--faint); }
+.doc strong { color: var(--text); font-weight: 600; }
+.doc code { font: 0.88em/1.4 'Cascadia Mono', ui-monospace, Consolas, monospace; background: var(--fill); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.doc table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 16px; }
+.doc :is(th, td) { text-align: left; vertical-align: top; padding: 14px 20px 14px 0; border-top: 1px solid var(--line); color: #c5cad5; }
+.doc th { color: var(--text); font-weight: 600; }
+.scroll-x { overflow-x: auto; }

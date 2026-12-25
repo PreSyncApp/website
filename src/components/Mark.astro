@@ -1,0 +1,17 @@
+---
+// A brand mark on its coloured tile. --bg-t, --bg2-t and --fg-t can be changed from a script.
+import { marks } from '../data/marks'
+import { tile } from '../lib/tile'
+interface Props { id: string; hex?: string; round?: boolean }
+const { id, hex, round = false } = Astro.props
+const m = marks[id], [bg, fg] = tile(hex ?? m.hex, 'solid'), s = m.scale * 100
+---
+<span class:list={['mark', { round }]} data-mark={id} style={`--bg-t:${bg};--bg2-t:${bg};--fg-t:${fg}`}><svg viewBox={`0 0 ${m.w} ${m.h}`} style={`width:${s}%;height:${s}%`} fill="currentColor" aria-hidden="true" set:html={m.body} /></span>
+<style is:global>
+  /* Typed, so a color change fades, gradients included. */
+  @property --bg-t { syntax: '<color>'; inherits: true; initial-value: #0000; }
+  @property --bg2-t { syntax: '<color>'; inherits: true; initial-value: #0000; }
+  .mark { display: grid; place-items: center; aspect-ratio: 1; border-radius: 22.5%; background: linear-gradient(135deg, var(--bg-t), var(--bg2-t)); color: var(--fg-t); box-shadow: inset 0 0 0 1px #ffffff17; }
+  @supports (corner-shape: squircle) { .mark { border-radius: 50%; corner-shape: superellipse(2.32); } }
+  .mark.round { border-radius: 50%; corner-shape: round; box-shadow: none; }
+</style>

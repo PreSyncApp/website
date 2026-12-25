@@ -1,0 +1,57 @@
+---
+// The logo's ring closes over the three steps, and its ball leads the way.
+import { Image, getImage } from 'astro:assets'
+import ball from '../assets/brand/ball.webp'
+import play from '../assets/brand/play.webp'
+import ring from '../assets/brand/ring.webp'
+import cover from '../assets/art/flower.jpg'
+const dot = await getImage({ src: ball, width: 160, format: 'webp' }), tri = await getImage({ src: play, width: 280, format: 'webp' })
+const steps = [
+  ['Launch PreSync.', 'It installs for your Windows user only, without administrator rights, and lives quietly in the tray.'],
+  ['Let it detect.', 'Play a song or start a game. PreSync recognizes it and finds the artwork.'],
+  ['Customize.', 'Change the text, logos and colors in the Studio. The preview shows what Discord will show.'],
+]
+---
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 id="how-title" class="rise">Three steps. <span>Then it runs by itself.</span></h2>
+    <ol>
+      {steps.map(([title, text], i) => (
+        <li>
+          <div class="ring" style={`--n:${i + 1}`} aria-hidden="true">
+            <div class="track"><Image src={ring} alt="" width={300} densities={[1, 2]} /></div><div class="arc"><Image src={ring} alt="" width={300} densities={[1, 2]} /></div>
+            {i === 0 && <span class="switch"></span>}
+            {i === 1 && <span class="disc"><Image src={cover} alt="" width={150} densities={[1, 2]} /></span>}
+            {i === 2 && <span class="tri" style={`--tri:url(${tri.src})`}></span>}
+            <div class="lead-ball"><i style={`--ball:url(${dot.src})`}></i></div>
+          </div>
+          <h3><span>{i + 1}.</span> {title}</h3><p class="soft">{text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="once"><p><b>The first time only:</b> Discord accepts Rich Presence only from a registered application. Create a free one in Discord’s Developer Portal and paste its Application ID into PreSync. It is a public number, not a password.</p><a class="btn line" href="/docs/#setup">Open the setup guide</a></div>
+  </div>
+</section>
+<script>
+  const o = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('go'); o.unobserve(e.target) } }), { threshold: 0.45 })
+  document.querySelectorAll('.how .ring').forEach((r) => { r.classList.add('wait'); o.observe(r) })
+</script>
+<style>
+  /* Clockwise from the ball: where the metal starts and how much of it there is, in degrees. */
+  @property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+  .how { overflow: clip; padding-block: clamp(80px, 11vw, 170px); }
+  ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px clamp(28px, 5vw, 88px); margin-top: clamp(48px, 6vw, 88px); }
+  li { text-align: center; }
+  .ring { --a: calc(322deg * var(--n) / 3); position: relative; width: min(100%, 268px); aspect-ratio: 1; margin: 0 auto 36px; display: grid; place-items: center; transition: --a 1500ms calc(var(--n) * 220ms - 220ms) var(--ease); }
+  .ring.wait:not(.go) { --a: 0deg; }
+  .track { position: absolute; inset: 0; opacity: 0.13; } .track :global(img) { width: 100%; }
+  .arc { position: absolute; inset: 0; mask: conic-gradient(from 154deg, #000 0 calc(var(--a) - 3deg), transparent var(--a)); } .arc :global(img) { width: 100%; }
+  .lead-ball { position: absolute; inset: 0; transform: rotate(calc(var(--a) + 38deg)); }
+  .lead-ball i { position: absolute; left: 68.14%; top: 68.14%; width: 24.07%; height: 24.07%; background: var(--ball) center / 100%, var(--logo); background-blend-mode: multiply; mask: var(--ball) center / 100%; transform: rotate(calc(var(--a) * -1 - 38deg)); }
+  .switch { position: relative; width: 84px; height: 48px; border-radius: 99px; background: #30d158; } .switch::after { content: ''; position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px #0005; transition: right 420ms 500ms var(--ease); } .wait:not(.go) .switch::after { right: 40px; }
+  .disc { width: 46%; border-radius: 12px; overflow: hidden; box-shadow: 0 16px 30px -8px #000c; }
+  .tri { position: absolute; left: 30.64%; top: 25.64%; width: 44.29%; height: 48.72%; background: var(--tri) center / 100% 100%, var(--logo); background-blend-mode: multiply; mask: var(--tri) center / 100% 100%; }
+  h3 { font-size: 24px; letter-spacing: -0.026em; margin-bottom: 8px; } h3 span { color: var(--soft); } li p { max-width: 22em; margin-inline: auto; text-wrap: balance; }
+  .once { display: flex; align-items: center; gap: 24px 48px; justify-content: space-between; margin-top: clamp(56px, 6vw, 88px); padding-top: 32px; border-top: 1px solid var(--line); } .once p { color: var(--soft); max-width: 46em; text-wrap: pretty; } .once b { color: var(--text); font-weight: 600; }
+  @media (max-width: 899px) { ol { grid-template-columns: 1fr; gap: 64px; } .ring { width: 220px; margin-bottom: 26px; } .once { flex-direction: column; align-items: flex-start; } }
+</style>

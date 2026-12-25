@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro'
+import { download, version } from '../data/site'
+// From the project's own changelog. Every version so far dates from 25 December 2026.
+const releases: [string, string, string[]][] = [
+  ['2.4.0', 'Your real profile in the Studio.', ['The Studio previews your card on your own Discord profile, with your picture, name and username.', 'The logo in the window is larger and sharper, and its play button is centered.']],
+  ['2.3.1', 'A new logo, and seven fixes.', ['The new logo is everywhere: window, tray, taskbar and installer. The colored built-in themes tint it.', 'Fixed: a player with an accented name could stop music detection.', 'Fixed: a good backup could be lost after a recovery.', 'Fixed: an imported theme with an invalid color could crash the app.', 'Fixed: “Clear” and “Check again” now also reach what the engine keeps in memory.', 'Fixed: “Erase everything” really erases everything.', 'Fixed: the Library names the place Discord really loads a logo from.']],
+  ['2.2.1', 'A better installer.', ['The installer shows its publisher and an icon.']],
+  ['2.2.0', 'The library on the move.', ['All 246 logos pass by on the Home page.', 'New “Get this Status” button on music, which you can turn off.', 'Roblox avatar and username as options, off by default.', 'Fixed: a “?” on Discord when an image host does not have the picture.', 'Fixed: a setting could be lost when two changed in quick succession.']],
+  ['2.1.0', 'Knows what you play.', ['A list of 21,407 games, refreshed every week.', 'Riot, Battle.net, Rockstar, Xbox and Microsoft Store detection.', 'Roblox experiences: name, creator, picture and time.', '“Is this a game?” for programs PreSync is not sure about.', 'Better choice between several players, and never an invented position.', 'Logos change color without changing their drawing.']],
+  ['2.0.2', 'Your own card.', ['The custom card can be off, quiet or always on.', 'The Studio says where a design is really shown.']],
+  ['2.0.0', 'PRESENCE becomes PreSync.', ['A new name, with your settings copied over on the first launch.', 'A rebuilt interface.', 'The real logos of apps and games.']],
+  ['1.0.0', 'The first version.', ['Released as PRESENCE, with Discord, music, games, the library, the Studio, presets and themes.']],
+]
+const soon = [['No Discord application to create', 'Today, everyone creates their own once.'], ['Automatic updates', 'Today, a new version is a new download.'], ['A signed installer', 'So that Windows stops asking.']]
+---
+<Base title="Changelog · PreSync" description="What is new in PreSync, version by version, and what it cannot do yet.">
+  <article class="wrap doc">
+    <h1>Changelog</h1>
+    <p class="lead">What changed in PreSync. The newest version is {version}. <a class="link" href={download.href} download>Download it</a>.</p>
+    <ol class="log">{releases.map(([v, title, items]) => <li><div class="v num"><h2 id={`v${v}`}>{v}</h2>{v === version && <span>25 December 2026</span>}</div><div><h3>{title}</h3><ul>{items.map((i) => <li>{i}</li>)}</ul></div></li>)}</ol>
+    <h2 id="not-yet">Not in PreSync yet</h2>
+    <p>These are known gaps, without a date.</p>
+    <dl class="soon">{soon.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+  </article>
+</Base>
+<style>
+  .doc { max-width: 980px; }
+  .log { margin-top: 64px; } .log > li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 8px 32px; padding: 36px 0; border-top: 1px solid var(--line); }
+  .v h2 { margin: 0; } .v span { display: block; font-size: 14px; color: var(--faint); margin-top: 6px; } .log h3 { margin: 6px 0 0; font-size: 21px; letter-spacing: -0.022em; }
+  .soon { margin-top: 24px; } .soon div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--line); } dt { font-weight: 600; }
+  @media (max-width: 699px) { .log > li, .soon div { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,99 @@
+---
+// The app's window, with its real menu. The seven buttons lie exactly over the menu drawn in the captures.
+import { Image } from 'astro:assets'
+import games from '../assets/app/games.png'
+import home from '../assets/app/home.png'
+import library from '../assets/app/library.png'
+import music from '../assets/app/music.png'
+import presets from '../assets/app/presets.png'
+import settings from '../assets/app/settings.png'
+import studio from '../assets/app/studio.png'
+// Name, capture, where the word sits in the 1280 px wide window, and what the page is for.
+const pages = [
+  ['Home', home, 420, 'What is live right now, and whether Discord really received it.'],
+  ['Music', music, 487, 'The track, its cover and its position, read straight from Windows.'],
+  ['Games', games, 556, 'What is running, and a design of its own for every game.'],
+  ['Library', library, 630, 'The official icons of 246 apps and games, in any color you like.'],
+  ['Studio', studio, 701, 'Text, images, timers and buttons, next to a live Discord preview.'],
+  ['Presets', presets, 773, 'Save a design, share it, and bring it back with one click.'],
+  ['Settings', settings, 851, 'Connection checks, appearance, startup, backup and reset.'],
+] as const
+---
+<section class="preview" id="preview">
+  <div class="wrap">
+    <h2 class="rise">This is the app. <span>Go on, click its menu.</span></h2>
+    <div class="frame">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="window">
+        {pages.map(([name, src, , text], i) => (
+          <div class:list={['page', { on: i === 0 }]} id={`page-${name}`} role="tabpanel" aria-labelledby={`tab-${name}`}>
+            <Image src={src} alt={`PreSync's ${name} page. ${text}`} widths={[760, 1280, 1800, 2560]} sizes="(max-width: 899px) 190vw, min(1232px, 92vw)" quality={84} loading="lazy" />
+          </div>
+        ))}
+      </div>
+      <div class="tabs" role="tablist" aria-label="Pages of the app">
+        {pages.map(([name, , x], i) => <button role="tab" id={`tab-${name}`} aria-controls={`page-${name}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--x:${x / 12.8}%`}><span>{name}</span></button>)}
+      </div>
+    </div>
+    <div class="say" aria-live="polite">{pages.map(([name, , , text], i) => <p class:list={['lead', { on: i === 0 }]} data-say={name}><b>{name}.</b> {text}</p>)}</div>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.preview')!, tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')]
+  const show = (t: HTMLButtonElement) => {
+    const name = t.id.slice(4)
+    tabs.forEach((b) => { b.setAttribute('aria-selected', String(b === t)); b.tabIndex = b === t ? 0 : -1 })
+    root.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.id === `page-${name}`))
+    root.querySelectorAll<HTMLElement>('[data-say]').forEach((p) => p.classList.toggle('on', p.dataset.say === name))
+    root.classList.add('used')
+    const row = t.parentElement!
+    row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' })
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t))
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+      if (to === undefined) return
+      e.preventDefault(); const n = tabs.at(to % tabs.length)!; n.focus({ preventScroll: true }); show(n)
+    })
+  })
+  // The other pages only load once the window is near.
+  new IntersectionObserver((l, o) => { if (l.some((e) => e.isIntersecting)) { root.classList.add('near'); o.disconnect() } }, { rootMargin: '200px' }).observe(root)
+</script>
+<style>
+  .preview { padding-block: clamp(96px, 13vw, 190px) clamp(80px, 10vw, 140px); }
+  h2 { text-align: center; }
+  .frame { position: relative; max-width: 1232px; margin: clamp(36px, 5vw, 68px) auto 0; }
+  .glow { position: absolute; inset: 12% 6% -6%; border-radius: 50%; background: radial-gradient(closest-side, #4a66b8, transparent); opacity: 0.32; filter: blur(50px); }
+  .window { position: relative; aspect-ratio: 1280 / 712; }
+  .page { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 260ms, visibility 260ms; } .page.on { opacity: 1; visibility: visible; }
+  .page:not(.on) { display: none; } .near .page { display: block; }
+  .page :global(img) { width: 100%; }
+  .tabs { position: absolute; inset: 0 0 auto; height: 7.3%; }
+  .tabs button { position: absolute; left: var(--x); top: 0; width: 5.4%; height: 100%; transform: translateX(-50%); border-radius: 8px; }
+  .tabs button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabs button::before { content: ''; position: absolute; inset: 14% 2%; border-radius: 99px; background: #fff; opacity: 0; transition: opacity 180ms; }
+  .tabs button:hover::before { opacity: 0.1; }
+  .say { display: grid; justify-items: center; text-align: center; margin-top: 34px; }
+  .say p { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 240ms; } .say p.on { opacity: 1; visibility: visible; }
+  .say b { color: var(--text); font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) { .frame { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; } @keyframes settle { from { transform: translateY(70px) scale(0.93); } } }
+    /* Until someone clicks, the menu hints that it is alive. */
+    .preview:not(.used) .tabs button::before { animation: hint 5.4s calc(var(--x) * 0) ease-in-out 3; }
+    .preview:not(.used) .tabs button:nth-child(2)::before { animation-delay: 160ms; } .preview:not(.used) .tabs button:nth-child(3)::before { animation-delay: 320ms; } .preview:not(.used) .tabs button:nth-child(4)::before { animation-delay: 480ms; }
+    .preview:not(.used) .tabs button:nth-child(5)::before { animation-delay: 640ms; } .preview:not(.used) .tabs button:nth-child(6)::before { animation-delay: 800ms; } .preview:not(.used) .tabs button:nth-child(7)::before { animation-delay: 960ms; }
+    @keyframes hint { 0%, 24%, 100% { opacity: 0; } 10% { opacity: 0.13; } }
+  }
+  /* A phone shows the middle of the window at a readable size, and its menu as a row below. */
+  @media (max-width: 899px) {
+    .window { aspect-ratio: 0.93; } .page { display: none; overflow: hidden; }
+    .page :global(img) { position: absolute; height: 100%; width: auto; max-width: none; left: 50%; transform: translateX(-50%); }
+    #page-Studio :global(img) { left: 0; transform: none; } #page-Settings :global(img) { left: 0; transform: translateX(-17.5%); } #page-Library :global(img), #page-Presets :global(img), #page-Games :global(img), #page-Music :global(img) { left: 0; transform: none; }
+    .tabs { position: static; height: auto; display: flex; gap: 6px; margin: 22px calc(var(--gut) * -1) 0; padding: 4px var(--gut); overflow-x: auto; scrollbar-width: none; }
+    .tabs button { position: static; width: auto; height: 44px; flex: none; transform: none; padding: 0 17px; border-radius: 99px; background: var(--fill); font-size: 15px; font-weight: 500; }
+    .tabs button span { position: static; width: auto; height: auto; clip-path: none; } .tabs button::before { display: none; }
+    .tabs button[aria-selected='true'] { background: var(--accent); color: var(--on-accent); }
+    .say { margin-top: 20px; min-height: 5.2em; }
+  }
+</style>

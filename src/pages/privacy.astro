@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro'
+import { support, version } from '../data/site'
+// Checked against the addresses in the app's source, version 2.4.0.
+const rows = [
+  ['Apple iTunes Search, then Deezer', 'Track title and artist, to find a public album cover', 'Music, Find album covers'],
+  ['Discord', 'Your application ID, to list the images you uploaded to it', 'Needed for uploaded images'],
+  ['Discord', 'Nothing about you. Once a week, the app fetches the public list of games', 'Games, Known games'],
+  ['roblox.com', 'The number of the experience you play, to get its name, creator and picture', 'Games, Roblox experiences'],
+  ['roblox.com', 'Your Roblox user number, to get your public avatar and name', 'Off until you turn it on'],
+  ['Apple, Google, Microsoft and Discord', 'Requests for the app and game icons you see in the window', 'Close the window'],
+  ['wsrv.nl', 'The address of an icon you recolor, export or remix', 'Use the original color'],
+  ['Your image host', 'The address of an exported picture, to check that it is there', 'Only if you set a host'],
+]
+---
+<Base title="Privacy Policy · PreSync" description="What PreSync keeps on your PC, which services it contacts, what each one receives, and how to turn it off.">
+  <article class="wrap doc">
+    <h1>Privacy</h1>
+    <p class="lead">PreSync has no account, no telemetry and no ads. What you set up stays on your PC. This page names every service the app contacts.</p>
+    <p class="small soft date">Last updated 25 December 2026, for version {version}.</p>
+
+    <h2>What stays on your PC</h2>
+    <p>Your settings, designs, images, presets, log and the covers it already found are in <code>%APPDATA%\app.presync.studio</code>. You can back them up, restore them or erase everything from Settings.</p>
+
+    <h2>What your activity shows</h2>
+    <p>PreSync passes your activity to the Discord app on your PC. Discord then shows it to the people who can see your profile, under Discord’s own privacy policy. That is the purpose of the app, and one switch in its title bar turns it off.</p>
+    <p>Images on your card are loaded by Discord from their public addresses. A recolored logo goes through two public services, wsrv.nl and Iconify.</p>
+
+    <h2>Which services the app contacts</h2>
+    <p>Like any request on the internet, these also reveal your IP address to the service.</p>
+    <div class="scroll-x" tabindex="0" role="region" aria-label="Services PreSync contacts"><table>
+      <thead><tr><th scope="col">Service</th><th scope="col">What it receives</th><th scope="col">Where to turn it off</th></tr></thead>
+      <tbody>{rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+    </table></div>
+    <p>While the window is open, the preview also loads the current album cover, your Discord profile picture from Discord’s servers, and any image whose web address you entered. If Microsoft WebView2 is missing, the installer downloads it from Microsoft.</p>
+
+    <h2>Music in your browser</h2>
+    <p>Media played in a browser stays hidden unless it comes from a recognized music site. You can change this under Music.</p>
+
+    <h2>Roblox</h2>
+    <p>PreSync finds the number of the experience in Roblox’s own log on your PC and keeps nothing else from it.</p>
+
+    <h2>This website</h2>
+    <p>presync.fun sets no cookies, has no analytics and loads nothing from other sites. The company that hosts it may keep ordinary server logs. Links to Discord lead to Discord’s own site.</p>
+
+    <h2>Questions</h2>
+    <p>Ask on <a class="link" href={support}>the PreSync Discord server</a>.</p>
+  </article>
+</Base>
+<style>.date { margin-top: 14px; } table { min-width: 620px; }</style>

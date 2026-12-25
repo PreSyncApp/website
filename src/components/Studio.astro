@@ -1,0 +1,79 @@
+---
+// A small working Studio. Controls, wording and rules follow the app's own page (Studio.svelte).
+import { Image } from 'astro:assets'
+import DiscordCard from './DiscordCard.astro'
+import { palette } from '../data/marks'
+import { naomiCampbell as song } from '../data/tracks'
+const layouts = [['track', 'Track first', 'Title, then artist'], ['artist', 'Artist first', 'Artist, then title'], ['line', 'One line', 'Artist and title together'], ['album', 'With album', 'Artist and album below']]
+const verbs = [['listening', 'Listening'], ['playing', 'Playing'], ['watching', 'Watching'], ['competing', 'Competing']]
+---
+<section class="studio" id="studio" aria-labelledby="studio-title">
+  <div class="wrap">
+    <h2 id="studio-title" class="rise">Make it yours. <span>Start right here.</span></h2>
+    <div class="bench">
+      <div class="stage">
+        <div class="glow" aria-hidden="true"><Image src={song.art} alt="" width={64} /></div>
+        <div class="show"><div class="profile"><div class="id"><span class="who" aria-hidden="true"></span><span class="grow"><b>You</b><span>yourname</span></span></div>
+          <DiscordCard kind="Listening to Spotify" lines={[song.title, song.artist, song.album]} badge="spotify" at={song.at} len={song.len} button="Get this Status"><Image src={song.art} alt="" width={96} densities={[1, 2]} /></DiscordCard></div>
+          <div class="member"><span class="who" aria-hidden="true"></span><span class="grow"><b>You</b><span data-member>Listening to {song.title}</span></span><span class="tag">Member list</span></div></div>
+      </div>
+      <form class="controls" autocomplete="off">
+        <fieldset class="two"><legend>Layout. <span>Where to start.</span></legend>{layouts.map(([v, n, t], i) => <label><input type="radio" name="layout" value={v} checked={i === 0} /><span><b>{n}</b><small>{t}</small></span></label>)}</fieldset>
+        <fieldset class="four"><legend>Verb. <span>What you are doing.</span></legend>{verbs.map(([v, n], i) => <label><input type="radio" name="verb" value={v} checked={i === 0} /><span><b>{n}</b></span></label>)}</fieldset>
+        <fieldset class="text"><legend>Text. <span>What it says.</span></legend>
+          <label class="field"><span>Track</span><input name="title" value={song.title} maxlength="60" /></label><label class="field"><span>Artist</span><input name="artist" value={song.artist} maxlength="60" /></label></fieldset>
+        <fieldset class="logo"><legend>Logo. <span>In your color.</span></legend>
+          <div class="dots">{palette.map(([n, h]) => <label title={n}><input type="radio" name="hue" value={h} checked={n === 'Green'} aria-label={n} /><i style={`--h:${h}`}></i></label>)}</div></fieldset>
+      </form>
+    </div>
+    <p class="after soft">In the app you also choose the images, a progress bar, timer or countdown, two buttons, clickable text, and a separate design for any player or game. Save the result as a preset and share it.</p>
+  </div>
+</section>
+<script>
+  import { field } from '../scripts/cards'
+  import { tile } from '../lib/tile'
+  const root = document.querySelector<HTMLElement>('.studio')!, form = root.querySelector('form')!, card = root.querySelector<HTMLElement>('.dc')!, badge = root.querySelector<HTMLElement>('.little .mark')!, member = root.querySelector('[data-member]')!
+  const words = { listening: 'Listening to', playing: 'Playing', watching: 'Watching', competing: 'Competing in' }
+  const album = field(card, 'line2').textContent!
+  function draw() {
+    const f = new FormData(form), get = (k: string) => String(f.get(k) ?? '').trim(), verb = get('verb') as keyof typeof words
+    const title = get('title'), artist = get('artist'), join = (a: string, b: string) => [a, b].filter(Boolean).join(' · ')
+    const [first, second, third] = { track: [title, artist, album], artist: [artist, title, album], line: [join(artist, title), '', ''], album: [title, join(artist, album), 'Spotify'] }[get('layout')]!
+    // Discord puts the name on top for Listening and Watching, and into the text for Playing and Competing. Only the first two get a progress bar.
+    const bar = verb === 'listening' || verb === 'watching'
+    field(card, 'kind').textContent = verb === 'playing' ? 'Playing' : `${words[verb]} Spotify`
+    ;(bar ? [first, second, third] : ['Spotify', first, second]).forEach((v, i) => { const p = field(card, `line${i}`); p.textContent = v; p.hidden = !v })
+    card.querySelector<HTMLElement>('.bar')!.style.display = bar ? '' : 'none'
+    member.textContent = `${words[verb]} ${first || 'Spotify'}`
+    const [bg, fg] = tile(get('hue'), 'solid'); badge.style.setProperty('--bg-t', bg); badge.style.setProperty('--bg2-t', bg); badge.style.setProperty('--fg-t', fg)
+  }
+  form.addEventListener('input', draw); form.addEventListener('submit', (e) => e.preventDefault())
+  draw()
+</script>
+<style>
+  .studio { padding-block: clamp(80px, 10vw, 150px); }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 clamp(32px, 4.4vw, 68px); margin-top: clamp(40px, 5vw, 72px); }
+  .stage { position: relative; overflow: hidden; border-radius: 28px; background: var(--tile); display: grid; place-items: center; padding: 48px clamp(18px, 3vw, 48px); min-height: 560px; }
+  .glow { position: absolute; left: 50%; bottom: -30%; width: 90%; transform: translateX(-50%); filter: blur(70px) saturate(1.7); opacity: 0.6; } .glow :global(img) { width: 100%; }
+  .show { position: relative; width: min(100%, 420px); display: grid; gap: 14px; }
+  /* As in the app, the preview sits on a Discord profile. */
+  .profile { padding: 16px; border-radius: 18px; background: #17171a; color: #b5b8c0; box-shadow: 0 30px 60px -10px #00000059; font: 14px/1.35 'gg sans', 'Noto Sans', 'Segoe UI', Inter, sans-serif; letter-spacing: 0; } .profile :global(.dc) { box-shadow: none; }
+  .id { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .id b { display: block; font-size: 20px; line-height: 1.25; color: #f7f7f9; } .id .who { width: 64px; height: 64px; } .id .who::after { width: 22px; height: 22px; border: 5px solid #17171a; right: -3px; bottom: -3px; }
+  .member { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 13px; background: #242429; color: #a9abb3; font: 14px/1.35 'gg sans', 'Noto Sans', 'Segoe UI', Inter, sans-serif; letter-spacing: 0; }
+  .member .grow { flex: 1; min-width: 0; } .member :is(b, [data-member]) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .member b { color: #f2f3f5; } .tag { font-size: 13px; }
+  .who { position: relative; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(#aeb9ca, #66728a); flex: none; } .who::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 50%; background: #30c463; border: 3px solid #242429; }
+  .controls { display: grid; gap: 30px; align-content: center; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; } legend { padding: 0; margin-bottom: 14px; font-weight: 600; font-size: 22px; letter-spacing: -0.022em; line-height: 1.2; } legend span { color: var(--soft); }
+  .two { grid-template-columns: 1fr 1fr; } .four { grid-template-columns: repeat(4, 1fr); } .text { grid-template-columns: 1fr 1fr; }
+  :is(.two, .four) label { position: relative; cursor: pointer; } :is(.two, .four) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  :is(.two, .four) label > span { display: block; height: 100%; padding: 12px 15px; border-radius: 13px; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow 160ms, background-color 160ms; } .four label > span { padding: 12px 6px; text-align: center; }
+  :is(.two, .four) label:hover > span { background: var(--fill); } :is(.two, .four) input:checked + span { box-shadow: inset 0 0 0 2px var(--accent-ink); background: var(--fill); } input:focus-visible + :is(span, i) { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+  label b { display: block; font-weight: 600; font-size: 15px; } small { font-size: 13px; color: var(--soft); }
+  .field { position: relative; display: block; } .field span { position: absolute; left: 15px; top: 8px; font-size: 13px; color: var(--soft); pointer-events: none; }
+  .field input { width: 100%; height: 60px; padding: 22px 14px 4px; border: 0; border-radius: 13px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--edge); font-size: 17px; } .field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent-ink); }
+  .dots { display: flex; flex-wrap: wrap; gap: 2px; margin-left: -9px; } .dots label { position: relative; width: 40px; height: 40px; display: grid; place-items: center; } .dots input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .dots i { width: 24px; height: 24px; border-radius: 50%; background: var(--h); box-shadow: inset 0 0 0 1px #ffffff38; transition: box-shadow 180ms, transform 180ms var(--ease); } .dots label:hover i { transform: scale(1.12); } .dots input:checked + i { box-shadow: inset 0 0 0 1px #ffffff38, 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
+  .after { max-width: 60em; margin-top: 40px; text-wrap: pretty; }
+  @media (max-width: 1099px) { .bench { grid-template-columns: minmax(0, 1fr); gap: 40px; } .stage { min-height: 0; padding-block: 56px; } }
+  @media (max-width: 599px) { .stage { margin-inline: calc(var(--gut) * -0.5); } .four { grid-template-columns: 1fr 1fr; } .text { grid-template-columns: 1fr; } .dots label { width: 44px; height: 44px; } }
+</style>

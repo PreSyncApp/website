@@ -1,0 +1,61 @@
+---
+import Mark from './Mark.astro'
+import { marks, palette } from '../data/marks'
+const ids = Object.keys(marks), styles = ['Solid', 'Dark', 'Light', 'Gradient']
+---
+<section class="library" aria-labelledby="library-title">
+  <div class="wrap head">
+    <h2 id="library-title">Your favorite applications. <span>Your colors.</span> Their original identity.</h2>
+    <p class="lead">The Logo Library holds the official icons of 246 apps and games, with 21,000 more games in search. Pick a color: only the colors change, never the drawing.</p>
+  </div>
+  <div class="tools" role="group" aria-label="Recolor the logos">
+    <div class="hues">
+      <button class="brand" aria-pressed="true" data-hex="">Brand</button>
+      {palette.map(([name, hex]) => <button aria-pressed="false" aria-label={name} title={name} data-hex={hex} style={`--h:${hex}`}></button>)}
+    </div>
+    <div class="styles">{styles.map((s, i) => <button aria-pressed={i === 0 ? 'true' : 'false'} data-style={s.toLowerCase()}>{s}</button>)}</div>
+  </div>
+  <div class="wall" role="img" aria-label={`Logos that change color together: ${ids.map((id) => marks[id].name).join(', ')}.`}>{ids.map((id) => <Mark id={id} />)}</div>
+  <div class="wrap"><dl>
+    <div><dt>Your own images</dt><dd>Import a picture, crop it, and add text or a gradient.</dd></div>
+    <div><dt>Remix or replace</dt><dd>Start from any logo, or swap one for your own everywhere.</dd></div>
+    <div><dt>Ready for Discord</dt><dd>Library logos work in any plain color at once. Gradients and your own images need one upload, and PreSync exports them with the right names.</dd></div>
+  </dl></div>
+</section>
+<script>
+  import { marks } from '../data/marks'
+  import { deepen, tile, type Style } from '../lib/tile'
+  const root = document.querySelector<HTMLElement>('.library')!, tiles = [...root.querySelectorAll<HTMLElement>('.wall .mark')]
+  const hues = [...root.querySelectorAll<HTMLButtonElement>('[data-hex]')], styles = [...root.querySelectorAll<HTMLButtonElement>('[data-style]')]
+  let hex = '', style: Style = 'solid'
+  // The new colour travels outwards from the button.
+  function recolour(from: Element) {
+    const a = from.getBoundingClientRect(), x = a.left + a.width / 2, y = a.top + a.height / 2
+    const boxes = tiles.map((t) => t.getBoundingClientRect())
+    tiles.forEach((t, i) => {
+      const own = hex || marks[t.dataset.mark!].hex, [bg, fg] = tile(own, style), b = boxes[i]
+      t.style.transitionDelay = `${Math.round(Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y) * 0.55)}ms`
+      t.style.setProperty('--bg-t', bg); t.style.setProperty('--bg2-t', style === 'gradient' ? deepen(own) : bg); t.style.setProperty('--fg-t', fg)
+    })
+  }
+  const pick = (all: HTMLButtonElement[], b: HTMLButtonElement) => all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  hues.forEach((b) => b.addEventListener('click', () => { hex = b.dataset.hex!; pick(hues, b); recolour(b) }))
+  styles.forEach((b) => b.addEventListener('click', () => { style = b.dataset.style as Style; pick(styles, b); recolour(b) }))
+</script>
+<style>
+  .library { padding-block: clamp(90px, 12vw, 180px); overflow: clip; }
+  .head { text-align: center; } h2 { max-width: 14em; margin-inline: auto; } .head .lead { max-width: 38em; margin: 26px auto 0; }
+  .tools { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 40px; margin: 44px var(--gut) 52px; }
+  .hues { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; }
+  .hues button:not(.brand) { width: 38px; height: 38px; padding: 8px; border-radius: 50%; } .hues button:not(.brand)::before { content: ''; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--h); box-shadow: inset 0 0 0 1px #ffffff38, 0 0 0 0 var(--bg); transition: box-shadow 200ms, transform 200ms var(--ease); }
+  .hues button:hover::before { transform: scale(1.14); } .hues button[aria-pressed='true']:not(.brand)::before { box-shadow: inset 0 0 0 1px #ffffff38, 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
+  .brand, .styles button { min-height: 40px; padding: 0 17px; border-radius: 99px; font-size: 15px; font-weight: 500; color: #c5cad5; transition: background-color 180ms, color 180ms; } .brand { margin-right: 10px; }
+  .styles { display: flex; } :is(.brand, .styles button):hover { color: #fff; } :is(.brand, .styles button)[aria-pressed='true'] { background: var(--fill2); color: #fff; }
+  .wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 26px); width: min(100% + 5vw, 1760px); margin-left: 50%; transform: translateX(-50%); }
+  .wall :global(.mark) { transition: --bg-t 460ms, --bg2-t 460ms, color 460ms; }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 4vw, 64px); margin-top: clamp(56px, 7vw, 96px); }
+  dt { font-weight: 600; margin-bottom: 6px; } dd { color: var(--soft); font-size: 16px; text-wrap: pretty; }
+  @media (max-width: 1099px) { .wall { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  @media (max-width: 899px) { dl { grid-template-columns: 1fr; } }
+  @media (max-width: 599px) { .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 11px; width: calc(100% + 40px); } .hues button:not(.brand) { width: 44px; height: 44px; padding: 10px; } .hues button:not(.brand)::before { width: 24px; height: 24px; } .brand, .styles button { min-height: 44px; } }
+</style>

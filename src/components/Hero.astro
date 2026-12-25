@@ -1,0 +1,115 @@
+---
+import { Image, getImage } from 'astro:assets'
+import ball from '../assets/brand/ball.webp'
+import ring from '../assets/brand/ring.webp'
+import studio from '../assets/app/studio.png'
+import fortnite from '../assets/art/fortnite.png'
+import adoptMe from '../assets/art/adopt-me.png'
+import DiscordCard from './DiscordCard.astro'
+import { download, version } from '../data/site'
+import { flowers, raws4 } from '../data/tracks'
+// What the card shows in turn. Games use the app's own default design.
+const music = (t: typeof raws4) => ({ name: `${t.title}, ${t.artist}`, art: t.art, kind: `Listening to ${t.on}`, lines: [t.title, t.artist, t.album], badge: t.by, at: t.at, len: t.len, button: 'Get this Status' })
+const shows = [
+  music(raws4),
+  { name: 'Adopt Me!, in Roblox', art: adoptMe, kind: 'Playing', lines: ['Roblox', 'Adopt Me!', 'by Uplift Games'], badge: 'roblox', at: 1510000 },
+  music(flowers),
+  { name: 'Fortnite', art: fortnite, kind: 'Playing', lines: ['Fortnite'], at: 4337000 },
+]
+const dot = await getImage({ src: ball, width: 337, format: 'webp', quality: 90 })
+---
+<section class="hero">
+  <div class="wrap">
+    <div class="words">
+      <h1><span>Your Discord.</span> <span>Your Presence.</span> <span class="silver">Your Style.</span></h1>
+      <p class="lead">Take complete control of your Discord Rich Presence. Customize your music, games, logos, artwork, and activity with one powerful Windows application.</p>
+      <div class="acts"><a class="btn main" href={download.href} download>Download for Windows</a><a class="btn line" href="#features">Explore Features</a></div>
+      <p class="small meta">Free. Version {version}, {download.size}, for Windows 11.</p>
+    </div>
+    <div class="stage">
+      <!-- The window passes through the logo's ring: its left arc is drawn in front, its right arc behind. -->
+      <div class="half back" aria-hidden="true"><div class="turn"><Image src={ring} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 899px) 88vw, 700px" quality={86} loading="eager" /></div></div>
+      <div class="pane"><Image class="window" src={studio} alt="The PreSync Studio: a live Discord preview on the left, and layout, verb and text controls on the right." widths={[800, 1280, 1800, 2560]} sizes="(max-width: 899px) 150vw, 960px" quality={84} loading="eager" fetchpriority="high" /></div>
+      <div class="half front" aria-hidden="true"><div class="turn"><Image src={ring} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 899px) 88vw, 700px" quality={86} loading="eager" /></div></div>
+      <div class="turn orbit" aria-hidden="true"><i class="ball" style={`--ball:url(${dot.src})`}></i></div>
+      <div class="live">
+        <div class="deck">{shows.map(({ name, art, ...card }, i) => <div class:list={['show', { on: i === 0 }]}><DiscordCard {...card}><Image src={art} alt="" width={88} densities={[1, 2]} loading="eager" /></DiscordCard></div>)}</div>
+        <div class="pick" role="group" aria-label="Example activity">{shows.map((s, i) => <button aria-label={s.name} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}</div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  // The card changes by itself until someone chooses. It waits while pointed at, hidden or off screen, and never starts with reduced motion.
+  const live = document.querySelector<HTMLElement>('.hero .live')!, shows = [...live.querySelectorAll('.show')], picks = [...live.querySelectorAll<HTMLButtonElement>('.pick button')]
+  const show = (n: number) => { shows.forEach((s, i) => s.classList.toggle('on', i === n)); picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n))) }
+  let seen = true
+  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(live)
+  const timer = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => { if (seen && !document.hidden && !live.matches(':hover, :focus-within')) show((picks.findIndex((b) => b.ariaPressed === 'true') + 1) % shows.length) }, 4500)
+  picks.forEach((b, i) => b.addEventListener('click', () => { clearInterval(timer); show(i) }))
+
+  // The composition leans a little towards the pointer.
+  const stage = document.querySelector<HTMLElement>('.hero .stage')!
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    let x = 0, y = 0, tx = 0, ty = 0, frame = 0
+    const step = () => {
+      x += (tx - x) * 0.07; y += (ty - y) * 0.07
+      stage.style.setProperty('--px', x.toFixed(4)); stage.style.setProperty('--py', y.toFixed(4))
+      frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0
+    }
+    document.querySelector('.hero')!.addEventListener('pointermove', (e) => { const p = e as PointerEvent; tx = (p.clientX / innerWidth) * 2 - 1; ty = (p.clientY / innerHeight) * 2 - 1; frame ||= requestAnimationFrame(step) })
+  }
+</script>
+<style>
+  .hero { position: relative; overflow: clip; background: radial-gradient(90% 80% at 74% 38%, color-mix(in srgb, var(--accent2) 17%, transparent), transparent 70%), linear-gradient(var(--deep), var(--bg) 70%); }
+  .hero .wrap { position: relative; min-height: min(100svh, 940px); display: grid; align-items: center; padding-block: calc(var(--nav) + 24px) 56px; }
+  .words { position: relative; z-index: 3; max-width: 560px; }
+  h1 { font-size: clamp(50px, 5.75vw, 92px); line-height: 0.99; letter-spacing: -0.05em; }
+  h1 span { display: block; padding-bottom: 0.06em; white-space: nowrap; }
+  .silver { background: linear-gradient(176deg, #fff 22%, var(--accent) 44%, color-mix(in srgb, var(--accent2) 88%, #000) 66%, var(--accent) 84%); background-clip: text; color: transparent; }
+  .words .lead { margin-top: 26px; max-width: min(29em, 35vw); }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .meta { margin-top: 20px; color: var(--faint); }
+
+  .stage { --R: clamp(460px, min(53vw, 81svh), 800px); --px: 0; --py: 0; position: absolute; width: var(--R); height: var(--R); right: max(-260px, calc(2.4vw - max(0px, 100vw - 1440px) * 0.42)); top: calc(50% + 14px); margin-top: calc(var(--R) / -2); perspective: 1900px; }
+  .half { position: absolute; inset: -12%; pointer-events: none; }
+  .half .turn { position: absolute; inset: 9.68%; } .half .turn, .orbit { transform: rotate(43deg); } .half img { width: 100%; }
+  .back { clip-path: inset(0 0 0 41%); } .front { mask: linear-gradient(90deg, #000 42%, transparent 50%); filter: drop-shadow(16px 18px 20px #000000a6); }
+  .pane { position: absolute; left: 4%; top: 49%; width: 104%; transform: translateY(-50%) translate3d(calc(var(--px) * -8px), calc(var(--py) * -6px), 0) rotateY(calc(-27deg + var(--px) * 3deg)) rotateX(calc(7deg - var(--py) * 2deg)) rotateZ(1.2deg); }
+  .pane :global(img) { width: 100%; border-radius: 14px; }
+  .turn.orbit { position: absolute; inset: 0; pointer-events: none; }
+  .ball { position: absolute; left: 68.14%; top: 68.14%; width: 24.07%; height: 24.07%; background: var(--ball) center / 100%, var(--logo); background-blend-mode: multiply; mask: var(--ball) center / 100%; transform: rotate(-43deg); }
+  .live { position: absolute; z-index: 2; width: 330px; left: -5%; bottom: 5%; transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 10px), 0); }
+
+  .deck { display: grid; align-items: end; }
+  .show { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(18px) scale(0.97); transition: opacity 260ms, transform 260ms var(--ease), visibility 260ms; }
+  .show.on { opacity: 1; visibility: visible; transform: none; transition: opacity 420ms 140ms, transform 620ms 140ms var(--ease), visibility 0s 140ms; }
+  .pick { display: flex; justify-content: center; margin-top: 8px; }
+  .pick button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; } .pick button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: 0.38; transition: opacity 200ms, transform 300ms var(--ease); }
+  .pick button:hover::before { opacity: 0.8; } .pick [aria-pressed='true']::before { opacity: 1; transform: scale(1.35); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .half img { animation: roll 1700ms var(--ease) both; } .ball { animation: ball-in 1700ms var(--ease) both; }
+        .pane :global(img) { animation: through 1500ms 120ms var(--ease) both; }
+    .live { animation: land 900ms 800ms var(--ease) backwards; }
+    @keyframes roll { from { transform: rotate(-120deg); } }
+    @keyframes ball-in { from { transform: rotate(77deg) scale(0.7); } }
+    @keyframes through { from { transform: translate3d(26%, 0, 0); opacity: 0; } }
+    @keyframes land { from { opacity: 0; translate: 0 40px; } }
+    /* Leaving the hero turns the ring, and the ball rides along. */
+    @supports (animation-timeline: scroll()) {
+      .turn { animation: ride linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+      .orbit { animation: ride linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+      @keyframes ride { to { rotate: 58deg; } }
+    }
+  }
+  @media (max-width: 1180px) and (min-width: 900px) { .stage { right: -90px; } .words { max-width: 460px; } .live { width: 310px; } }
+  @media (max-width: 899px) {
+    .hero .wrap { min-height: 0; padding-block: calc(var(--nav) + 44px) 72px; }
+    .words { max-width: 600px; } .words .lead { max-width: 29em; } h1 { font-size: clamp(46px, 13.4vw, 92px); }
+    .stage { --R: min(88vw, 540px); position: relative; right: auto; top: auto; margin: 64px auto 0; }
+    .pane { width: 108%; left: 2%; }
+    .live { width: min(330px, 84vw); left: 50%; margin-left: calc(min(330px, 84vw) / -2); bottom: -13%; }
+    .stage { margin-bottom: 40px; }
+  }
+</style>

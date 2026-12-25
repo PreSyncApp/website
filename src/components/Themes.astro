@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets'
+import { themes, untinted } from '../data/site'
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/app/theme-*.png', { eager: true })
+const shot = (id: string) => shots[`../assets/app/theme-${id}.png`].default
+---
+<section class="themes" aria-labelledby="themes-title">
+  <div class="wrap">
+    <h2 id="themes-title">Eight themes. <span>This page wears them too.</span></h2>
+    <p class="lead">Pick one. In PreSync, a theme reaches the window, the accents and even the logo. Night, the one you are looking at, is a custom theme. You can build your own just like it, or switch the app to light.</p>
+    <div class="picks" role="group" aria-label="Theme of this page">
+      {themes.map((t, i) => <button aria-pressed={i === 0 ? 'true' : 'false'} data-theme={JSON.stringify({ ...t, tint: !untinted.includes(t.id) })}><i style={`background:linear-gradient(135deg, ${t.accent} 50%, ${t.accent2} 50%)`}></i>{t.name}</button>)}
+    </div>
+    <div class="window">{themes.map((t, i) => <Image class:list={{ on: i === 0 }} data-shot={t.id} src={shot(t.id)} alt={i === 0 ? 'PreSync’s Home page, live on Discord, in the chosen theme.' : ''} widths={[760, 1280, 1800, 2560]} sizes="(max-width: 899px) 130vw, 1080px" quality={82} />)}</div>
+  </div>
+</section>
+<script>
+  import { applyTheme, spread } from '../scripts/theme'
+  const root = document.querySelector<HTMLElement>('.themes')!, buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-theme]')], shots = [...root.querySelectorAll<HTMLImageElement>('[data-shot]')]
+  let last = 0
+  buttons.forEach((b) => b.addEventListener('click', async () => {
+    const t = JSON.parse(b.dataset.theme!), img = shots.find((s) => s.dataset.shot === t.id)!, turn = ++last
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    // Shown only once its capture is there, so the window never flashes empty. Without a connection the page still changes.
+    img.classList.add('load'); await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))])
+    if (turn === last) spread(b, () => { shots.forEach((s) => s.classList.toggle('on', s === img)); applyTheme(t) })
+  }))
+</script>
+<style>
+  .themes { padding-block: clamp(80px, 11vw, 170px); overflow: clip; text-align: center; }
+  .lead { max-width: 40em; margin: 24px auto 0; }
+  .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 40px auto 48px; }
+  .picks button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 17px 0 12px; border-radius: 99px; font-size: 15px; font-weight: 500; color: #c5cad5; transition: background-color 180ms, color 180ms; }
+  .picks button:hover { color: #fff; } .picks [aria-pressed='true'] { background: var(--fill2); color: #fff; } .picks i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff38; }
+  .window { position: relative; aspect-ratio: 1280 / 712; max-width: 1080px; margin-inline: auto; }
+  .window :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; display: none; } .window :global(img.on) { opacity: 1; display: block; } .window :global(img.load) { display: block; }
+  @media (max-width: 899px) { .window { aspect-ratio: 1.08; } }
+</style>
