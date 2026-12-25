@@ -19,12 +19,10 @@ npm run check     # types
 5. Replace the captures in `src/assets/app/` if the interface changed (2560 x 1424, `games-tall.png` 2560 x 1800, "Night" theme).
 6. `npm run build`, then `npm test`.
 
-## Put it online (Hostinger)
+## Put it online
 
-Nothing here publishes by itself. On 25 December 2026, presync.fun still showed Hostinger's parking page.
+The site is on GitHub Pages, from this repository. Every push to `main` builds and publishes it in about a minute (`.github/workflows/deploy.yml`), so run the tests first. The domain's DNS is at Hostinger.
 
-1. In hPanel, add a website for presync.fun and turn on its free SSL certificate. `.htaccess` sends every visitor to https, so the certificate comes first.
-2. Upload everything inside `dist/` to `public_html/`, the hidden `.htaccess` included. It holds the 404 page, the cache times and the security headers.
-3. Open the site, download the installer once, and compare its checksum with the one shown.
+GitHub Pages sends no security headers. The content rule is therefore in `src/layouts/Base.astro`: a script, picture or font from another site is blocked until you add it there. `public/.htaccess` only counts if the site moves to an Apache or LiteSpeed host, such as Hostinger.
 
 `public/og.jpg` is the picture shown when the link is shared.

@@ -36,6 +36,14 @@ test('outside links only lead to Discord', () => {
   const out = new Set(pages.flatMap((p) => [...read(`../dist/${p}`).matchAll(/<a[^>]+href="(https?:[^"]+)"/g)].map((m) => m[1])))
   assert.deepEqual([...out].sort(), ['https://discord.com/developers/applications', 'https://discord.gg/presync'])
 })
+test('every page only runs its own scripts', () => {
+  for (const page of pages) {
+    const html = read(`../dist/${page}`), rule = html.indexOf(`http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self';`)
+    assert.ok(rule > 0 && rule < html.search(/<(script|link|style)\b/), `${page} needs the rule before anything it covers`)
+    for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.match(tag, /\ssrc="\/|type="application\/ld\+json"/, `${page} has a script the rule blocks: ${tag}`)
+    assert.doesNotMatch(html, /<[^>]+\son\w+="/, `${page} has an inline handler the rule blocks`)
+  }
+})
 test('the checksum shown is the one of the installer served', () => {
   const [, href] = /href="(\/download\/[^"]+\.exe)"/.exec(read('../dist/index.html'))
   assert.ok(read('../dist/index.html').includes(createHash('sha256').update(readFileSync(new URL(`.${href}`, dist))).digest('hex')))
