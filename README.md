@@ -19,6 +19,10 @@ npm run check     # types
 5. Replace the captures in `src/assets/app/` if the interface changed (2560 x 1424, `games-tall.png` 2560 x 1800, "Night" theme).
 6. `npm run build`, then `npm test`.
 
+## The intro
+
+Chrome drops become the logo, which flies to the bar. `public/intro.js` decides when it plays: when someone arrives or reloads the home page. `src/components/Intro.astro` holds its timing, `src/scripts/liquid.ts` draws the chrome from the measures of the official logo, so new logo proportions need new measures there. To remove it, delete these three files, their lines in `src/pages/index.astro` and their test.
+
 ## Put it online
 
 The site is on GitHub Pages, from this repository. Every push to `main` builds and publishes it in about a minute (`.github/workflows/deploy.yml`), so run the tests first. The domain's DNS is at Hostinger.

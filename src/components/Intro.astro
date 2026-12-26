@@ -1,0 +1,79 @@
+---
+// Drops of chrome gather, open into the logo, and the logo flies to its place in the bar while the page appears.
+// public/intro.js decides if it plays. Without scripts nothing covers the page.
+import { Image } from 'astro:assets'
+import base from '../assets/brand/logo-base.webp'
+import play from '../assets/brand/play.webp'
+---
+<div class="curtain" aria-hidden="true">
+  <i class="night"></i>
+  <div class="x"><div class="y"><canvas></canvas><div class="real"><Image src={base} alt="" width={380} densities={[1, 2]} fetchpriority="high" /><Image class="tri" src={play} alt="" width={170} densities={[1, 2]} fetchpriority="high" /></div></div></div>
+</div>
+<script>
+  import { liquid } from '../scripts/liquid'
+  const root = document.documentElement, curtain = document.querySelector<HTMLElement>('.curtain')!
+  const $ = <T extends HTMLElement>(s: string) => curtain.querySelector<T>(s)!
+  const night = $('.night'), x = $('.x'), y = $('.y'), canvas = $<HTMLCanvasElement>('canvas'), real = $('.real')
+  const end = () => { root.classList.remove('intro', 'ready', 'leaving'); curtain.remove() }
+  const FORMED = 1300, LEAVES = 1720
+  const skips = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const
+
+  function start(draw: (t: number) => void) {
+    let left = false, t = 0, last = 0
+    // From here on the wait can end without lifting the curtain.
+    curtain.addEventListener('animationend', (e) => e.stopPropagation())
+    /** The logo flies to the bar. It leaves early, and faster, when someone clicks, types or scrolls. */
+    const leave = (early: boolean) => {
+      if (left) return
+      left = true
+      skips.forEach((e) => removeEventListener(e, skip))
+      const duration = early ? 560 : 920, a = y.getBoundingClientRect(), b = document.querySelector('.brand .logo')!.getBoundingClientRect(), s = b.width / a.width
+      const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2
+      if (early) real.animate({ opacity: 1 }, { duration: 120, fill: 'forwards' })
+      canvas.animate({ opacity: 0 }, { duration: 120, delay: early ? 60 : 0, fill: 'both' })
+      root.classList.add('leaving')
+      night.animate({ opacity: [0.999, 0] }, { duration: duration * 0.42, delay: duration * 0.14, easing: 'ease-out', fill: 'both' })
+      // It draws back, then goes up first and across after, so its path bends.
+      x.animate([{ transform: 'none' }, { transform: 'none', offset: 0.2, easing: 'cubic-bezier(0.62, 0, 0.16, 1)' }, { transform: `translateX(${dx}px)` }], { duration, fill: 'both' })
+      y.animate([{ transform: 'none', easing: 'ease-in-out' }, { transform: 'scale(0.93)', offset: 0.18, easing: 'cubic-bezier(0.5, 0, 0.12, 1)' }, { transform: `translateY(${dy}px) scale(${s})` }], { duration, fill: 'both' }).finished.then(end, end)
+    }
+    const skip = () => leave(true)
+    skips.forEach((e) => addEventListener(e, skip, { passive: true }))
+    const step = (now: number) => {
+      if (left) return
+      // After a hiccup it goes on where it was, instead of skipping ahead.
+      t += last && Math.min(now - last, 34); last = now
+      draw(Math.min(t, FORMED))
+      real.style.opacity = String(Math.min(1, Math.max(0, (t - FORMED) / 130)))
+      // The page is drawn under the curtain while the finished logo stands still, where a pause does not show.
+      if (t > FORMED + 130) root.classList.add('ready')
+      t < LEAVES ? requestAnimationFrame(step) : leave(false)
+    }
+    // The first drawing makes the graphics card prepare, which can take a while. The clock starts after it.
+    draw(0)
+    requestAnimationFrame(() => requestAnimationFrame(step))
+  }
+
+  const plays = () => root.classList.contains('intro')
+  if (plays()) Promise.all([...real.querySelectorAll('img')].map((i) => i.decode())).then(() => {
+    const draw = plays() && liquid(canvas)
+    draw ? start(draw) : end()
+  }).catch(end)
+  else end()
+</script>
+<style>
+  .curtain { display: none; }
+  :global(.intro) .curtain { display: grid; place-items: center; position: fixed; z-index: 40; inset: 0; overflow: hidden; animation: late 1.6s; }
+  :global(.leaving) .curtain { pointer-events: none; }
+  /* Nothing moves: its end tells public/intro.js that the wait is over. */
+  @keyframes late { to { visibility: visible; } }
+  .night { position: absolute; inset: 0; background: var(--deep); } :global(.ready) .night { opacity: 0.999; }
+  .x, .y { will-change: transform; } .y { position: relative; width: clamp(190px, 30vmin, 320px); aspect-ratio: 1; }
+  /* The drops come from outside the logo, so their canvas is 2.4 times as wide. */
+  canvas { position: absolute; inset: -70%; width: 240%; height: 240%; }
+  .real { position: absolute; inset: 0; opacity: 0; } .real :global(img) { width: 100%; } .real > :global(.tri) { position: absolute; left: 30.64%; top: 25.64%; width: 44.29%; height: 48.72%; }
+  /* The bar keeps the logo's place free. The hero rests, already drawn because the night is not quite opaque, and makes its own entrance once the page shows. */
+  :global(.intro .brand .logo) { opacity: 0; }
+  :global(.intro:not(.ready) .hero *) { animation-play-state: paused !important; }
+  :global(.ready:not(.leaving) .hero *) { animation: none !important; }
+</style>

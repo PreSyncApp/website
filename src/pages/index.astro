@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import Intro from '../components/Intro.astro'
 import Hero from '../components/Hero.astro'
 import Preview from '../components/Preview.astro'
 import Music from '../components/Music.astro'
@@ -13,5 +14,6 @@ import Faq from '../components/Faq.astro'
 import Final from '../components/Final.astro'
 ---
 <Base home title="PRESYNC — Your Discord. Your Presence. Your Style." description="Customize your Discord Rich Presence with PRESYNC. Automatically detect your music and games, personalize your activity, and express your identity.">
-  <Hero /><Preview /><Music /><Games /><Library /><Studio /><Themes /><Steps /><Why /><Faq /><Final />
+  <script slot="head" is:inline src="/intro.js"></script>
+  <Intro /><Hero /><Preview /><Music /><Games /><Library /><Studio /><Themes /><Steps /><Why /><Faq /><Final />
 </Base>

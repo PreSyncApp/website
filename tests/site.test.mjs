@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { clock, inkOn, tile } from '../src/lib/tile.ts'
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8')
 const dist = new URL('../dist/', import.meta.url)
@@ -43,6 +44,16 @@ test('every page only runs its own scripts', () => {
     for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) assert.match(tag, /\ssrc="\/|type="application\/ld\+json"/, `${page} has a script the rule blocks: ${tag}`)
     assert.doesNotMatch(html, /<[^>]+\son\w+="/, `${page} has an inline handler the rule blocks`)
   }
+})
+test('the intro greets arrivals only, and only on the home page', () => {
+  const plays = ({ how = 'navigate', from = '', hash = '', calm = false }) => {
+    const on = []
+    runInNewContext(read('../public/intro.js'), { performance: { getEntriesByType: () => [{ type: how }] }, document: { referrer: from, documentElement: { classList: { add: (c) => on.push(c) } } }, location: { origin: 'https://presync.fun', hash }, matchMedia: () => ({ matches: calm }), addEventListener() {} })
+    return on.includes('intro')
+  }
+  assert.ok(plays({}) && plays({ from: 'https://discord.com/' }) && plays({ how: 'reload', from: 'https://presync.fun/docs/' }))
+  for (const visit of [{ from: 'https://presync.fun/docs/' }, { how: 'back_forward' }, { hash: '#faq' }, { calm: true }]) assert.ok(!plays(visit), JSON.stringify(visit))
+  assert.deepEqual(pages.filter((p) => read(`../dist/${p}`).includes('/intro.js')), ['index.html'])
 })
 test('the checksum shown is the one of the installer served', () => {
   const [, href] = /href="(\/download\/[^"]+\.exe)"/.exec(read('../dist/index.html'))
