@@ -14,7 +14,7 @@ const verbs = [['listening', 'Listening'], ['playing', 'Playing'], ['watching', 
       <div class="stage">
         <div class="glow" aria-hidden="true"><Image src={song.art} alt="" width={64} /></div>
         <div class="show"><div class="profile"><div class="id"><span class="who" aria-hidden="true"></span><span class="grow"><b>You</b><span>yourname</span></span></div>
-          <DiscordCard kind="Listening to Spotify" lines={[song.title, song.artist, song.album]} badge="spotify" at={song.at} len={song.len} button="Get this Status"><Image src={song.art} alt="" width={96} densities={[1, 2]} /></DiscordCard></div>
+          <DiscordCard kind="Listening to Spotify" lines={[song.title, song.artist, song.album]} badge="spotify" at={song.at} len={song.len} buttons={['Listen to this song', 'Get this Status']}><Image src={song.art} alt="" width={96} densities={[1, 2]} /></DiscordCard></div>
           <div class="member"><span class="who" aria-hidden="true"></span><span class="grow"><b>You</b><span data-member>Listening to {song.title}</span></span><span class="tag">Member list</span></div></div>
       </div>
       <form class="controls" autocomplete="off">
@@ -26,7 +26,7 @@ const verbs = [['listening', 'Listening'], ['playing', 'Playing'], ['watching', 
           <div class="dots">{palette.map(([n, h]) => <label title={n}><input type="radio" name="hue" value={h} checked={n === 'Green'} aria-label={n} /><i style={`--h:${h}`}></i></label>)}</div></fieldset>
       </form>
     </div>
-    <p class="after soft">In the app you also choose the images, a progress bar, timer or countdown, two buttons, clickable text, and a separate design for any player or game. Save the result as a preset and share it.</p>
+    <p class="after soft">In the app you also choose the images, a progress bar, timer or countdown, two buttons, clickable text, more second lines that take turns, and a separate design for any player, game or app. Save the result as a preset and share it.</p>
   </div>
 </section>
 <script>

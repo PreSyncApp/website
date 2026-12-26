@@ -6,10 +6,11 @@ import studio from '../assets/app/studio.png'
 import fortnite from '../assets/art/fortnite.png'
 import adoptMe from '../assets/art/adopt-me.png'
 import DiscordCard from './DiscordCard.astro'
-import { download, version } from '../data/site'
+import GitHub from './GitHub.astro'
+import { download, github, version } from '../data/site'
 import { flowers, raws4 } from '../data/tracks'
 // What the card shows in turn. Games use the app's own default design.
-const music = (t: typeof raws4) => ({ name: `${t.title}, ${t.artist}`, art: t.art, kind: `Listening to ${t.on}`, lines: [t.title, t.artist, t.album], badge: t.by, at: t.at, len: t.len, button: 'Get this Status' })
+const music = (t: typeof raws4) => ({ name: `${t.title}, ${t.artist}`, art: t.art, kind: `Listening to ${t.on}`, lines: [t.title, t.artist, t.album], badge: t.by, at: t.at, len: t.len, buttons: ['Get this Status'] })
 const shows = [
   music(raws4),
   { name: 'Adopt Me!, in Roblox', art: adoptMe, kind: 'Playing', lines: ['Roblox', 'Adopt Me!', 'by Uplift Games'], badge: 'roblox', at: 1510000 },
@@ -23,8 +24,8 @@ const dot = await getImage({ src: ball, width: 337, format: 'webp', quality: 90 
     <div class="words">
       <h1><span>Your Discord.</span> <span>Your Presence.</span> <span class="silver">Your Style.</span></h1>
       <p class="lead">Take complete control of your Discord Rich Presence. Customize your music, games, logos, artwork, and activity with one powerful Windows application.</p>
-      <div class="acts"><a class="btn main" href={download.href} download>Download for Windows</a><a class="btn line" href="#features">Explore Features</a></div>
-      <p class="small meta">Free. Version {version}, {download.size}, for Windows 11.</p>
+      <div class="acts"><a class="btn main" href={download.href}><GitHub />Download from GitHub</a><a class="btn line" href="#features">Explore Features</a></div>
+      <p class="small meta">Free for Windows 11, {download.size}. <a class="link" href={`${github}/releases/latest`}>What is new in {version}</a></p>
     </div>
     <div class="stage">
       <!-- The window passes through the logo's ring: its left arc is drawn in front, its right arc behind. -->
@@ -66,7 +67,7 @@ const dot = await getImage({ src: ball, width: 337, format: 'webp', quality: 90 
   .words { position: relative; z-index: 3; max-width: 560px; }
   h1 { font-size: clamp(50px, 5.75vw, 92px); line-height: 0.99; letter-spacing: -0.05em; }
   h1 span { display: block; padding-bottom: 0.06em; white-space: nowrap; }
-  .silver { background: linear-gradient(176deg, #fff 22%, var(--accent) 44%, color-mix(in srgb, var(--accent2) 88%, #000) 66%, var(--accent) 84%); background-clip: text; color: transparent; }
+  h1 .silver { padding-bottom: 0.2em; margin-bottom: -0.14em; background: linear-gradient(176deg, #fff 22%, var(--accent) 44%, color-mix(in srgb, var(--accent2) 88%, #000) 66%, var(--accent) 84%); background-clip: text; color: transparent; }
   .words .lead { margin-top: 26px; max-width: min(29em, 35vw); }
   .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
   .meta { margin-top: 20px; color: var(--faint); }

@@ -1,6 +1,6 @@
 // Run after a build: the color rules, then every link, anchor and file in dist/.
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, createPublicKey, verify } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
@@ -33,9 +33,10 @@ test('every internal link, anchor and file exists', () => {
     }
   }
 })
-test('outside links only lead to Discord', () => {
+test('outside links only lead to Discord and to PreSync on GitHub', () => {
   const out = new Set(pages.flatMap((p) => [...read(`../dist/${p}`).matchAll(/<a[^>]+href="(https?:[^"]+)"/g)].map((m) => m[1])))
-  assert.deepEqual([...out].sort(), ['https://discord.com/developers/applications', 'https://discord.gg/presync'])
+  const version = JSON.parse(read('../dist/update.json')).version, github = 'https://github.com/PreSyncApp/desktop'
+  assert.deepEqual([...out].sort(), ['https://discord.com/developers/applications', 'https://discord.gg/presync', github, `${github}/issues/new/choose`, `${github}/releases`, `${github}/releases/download/v${version}/PreSync_${version}_x64-setup.exe`, `${github}/releases/latest`])
 })
 test('every page only runs its own scripts', () => {
   for (const page of pages) {
@@ -56,6 +57,16 @@ test('the intro greets arrivals only, and only on the home page', () => {
   assert.deepEqual(pages.filter((p) => read(`../dist/${p}`).includes('/intro.js')), ['index.html'])
 })
 test('the checksum shown is the one of the installer served', () => {
-  const [, href] = /href="(\/download\/[^"]+\.exe)"/.exec(read('../dist/index.html'))
+  const href = `/download/${/releases\/download\/v[\d.]+\/([^"]+\.exe)"/.exec(read('../dist/index.html'))[1]}`
   assert.ok(read('../dist/index.html').includes(createHash('sha256').update(readFileSync(new URL(`.${href}`, dist))).digest('hex')))
+})
+test('installed copies are offered the installer served, with a signature they accept', () => {
+  const feed = JSON.parse(read('../dist/update.json')), { url, signature } = feed.platforms['windows-x86_64']
+  assert.ok(read('../dist/changelog/index.html').includes(`id="v${feed.version}"`)); assert.match(url, new RegExp(`^https://presync\\.fun/download/PreSync_${feed.version}_x64-setup\\.exe$`))
+  const file = readFileSync(new URL(url.replace('https://presync.fun/', ''), dist))
+  // The public key is the one in the app's tauri.conf.json. The format is minisign's: two letters, eight bytes of key number, then the key or the signature.
+  const key = Buffer.from(Buffer.from('dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlCQjA1M0VBRDcwQjc1REYKUldUZmRRdlg2bE93bXlOTFJ5Q0RFZE1UT0lESzhsaGRJL3I3bm9jcUhBQjRId1JUOWpRaVJ1Z0sK', 'base64').toString().split('\n')[1], 'base64'), sig = Buffer.from(Buffer.from(signature, 'base64').toString().split('\n')[1], 'base64')
+  assert.deepEqual(sig.subarray(2, 10), key.subarray(2, 10))
+  const spki = createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), key.subarray(10)]), format: 'der', type: 'spki' })
+  assert.ok(verify(null, createHash('blake2b512').update(file).digest(), spki, sig.subarray(10)))
 })

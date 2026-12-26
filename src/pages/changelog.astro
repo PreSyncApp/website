@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro'
-import { download, version } from '../data/site'
-// From the project's own changelog. Every version so far dates from 25 December 2026.
+import { download, github, version } from '../data/site'
+// From the project's own changelog. Versions before 2.5.0 date from 25 December 2026.
 const releases: [string, string, string[]][] = [
+  ['2.5.1', 'Your own pictures, without any setup.', ['Your own pictures and gradients now reach Discord by themselves. PreSync puts them online the first time your activity shows them, and you can turn this off.', 'The logo in the window has no dark square behind it any more, and it suits light windows too.']],
+  ['2.5.0', 'One activity that changes, and nothing to set up.', ['No Discord application to create. Install PreSync and it works.', 'Your game, your music and your app can take turns, at the pace you choose. So can several second lines.', 'New Apps page: Photoshop, Blender, Visual Studio Code, Netflix and 22 more, or any program you add. Off by default.', 'New Recap page: your top songs, artists and games of the week, with a picture to share.', 'New “Listen to this song” button on music, which you can turn off.', 'Hide your activity with a shortcut, for as long as you choose.', 'PreSync updates itself, and checks the signature first.']],
   ['2.4.0', 'Your real profile in the Studio.', ['The Studio previews your card on your own Discord profile, with your picture, name and username.', 'The logo in the window is larger and sharper, and its play button is centered.']],
   ['2.3.1', 'A new logo, and seven fixes.', ['The new logo is everywhere: window, tray, taskbar and installer. The colored built-in themes tint it.', 'Fixed: a player with an accented name could stop music detection.', 'Fixed: a good backup could be lost after a recovery.', 'Fixed: an imported theme with an invalid color could crash the app.', 'Fixed: “Clear” and “Check again” now also reach what the engine keeps in memory.', 'Fixed: “Erase everything” really erases everything.', 'Fixed: the Library names the place Discord really loads a logo from.']],
   ['2.2.1', 'A better installer.', ['The installer shows its publisher and an icon.']],
@@ -12,15 +14,15 @@ const releases: [string, string, string[]][] = [
   ['2.0.0', 'PRESENCE becomes PreSync.', ['A new name, with your settings copied over on the first launch.', 'A rebuilt interface.', 'The real logos of apps and games.']],
   ['1.0.0', 'The first version.', ['Released as PRESENCE, with Discord, music, games, the library, the Studio, presets and themes.']],
 ]
-const soon = [['No Discord application to create', 'Today, everyone creates their own once.'], ['Automatic updates', 'Today, a new version is a new download.'], ['A signed installer', 'So that Windows stops asking.']]
+const soon = [['A Windows code signature', 'So that Windows stops asking about the installer.']]
 ---
 <Base title="Changelog · PreSync" description="What is new in PreSync, version by version, and what it cannot do yet.">
   <article class="wrap doc">
     <h1>Changelog</h1>
-    <p class="lead">What changed in PreSync. The newest version is {version}. <a class="link" href={download.href} download>Download it</a>.</p>
-    <ol class="log">{releases.map(([v, title, items]) => <li><div class="v num"><h2 id={`v${v}`}>{v}</h2>{v === version && <span>25 December 2026</span>}</div><div><h3>{title}</h3><ul>{items.map((i) => <li>{i}</li>)}</ul></div></li>)}</ol>
+    <p class="lead">What changed in PreSync. The newest version is {version}. <a class="link" href={download.href}>Download it</a>, or see <a class="link" href={`${github}/releases`}>every release on GitHub</a>.</p>
+    <ol class="log">{releases.map(([v, title, items]) => <li><div class="v num"><h2 id={`v${v}`}>{v}</h2>{v === version && <span>26 December 2026</span>}</div><div><h3>{title}</h3><ul>{items.map((i) => <li>{i}</li>)}</ul></div></li>)}</ol>
     <h2 id="not-yet">Not in PreSync yet</h2>
-    <p>These are known gaps, without a date.</p>
+    <p>A known gap, without a date.</p>
     <dl class="soon">{soon.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
   </article>
 </Base>

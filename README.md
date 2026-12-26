@@ -12,12 +12,13 @@ npm run check     # types
 
 ## A new version of PreSync
 
-1. Put the new installer in `public/download/` and delete the old one.
-2. Change `version` in `src/data/site.ts`. Size and checksum are read from the file.
-3. Add the release at the top of `src/pages/changelog.astro`. If the app contacts a new service, add it to `src/pages/privacy.astro`.
-4. Songs shown on the site are in `src/data/tracks.ts`, their covers and the game pictures in `src/assets/art/`.
-5. Replace the captures in `src/assets/app/` if the interface changed (2560 x 1424, `games-tall.png` 2560 x 1800, "Night" theme).
-6. `npm run build`, then `npm test`.
+1. Publish the release on GitHub first (`PreSyncApp/desktop`, tag `v` and the version, the installer attached). The download buttons lead there.
+2. Put the same installer in `public/download/` and delete the old one. Copy the text of its `.sig` file, which the build puts beside it, to `src/data/installer.sig`. Installed copies read `update.json` and install the new version by themselves, so publishing the site also updates everyone.
+3. Change `version` in `src/data/site.ts`. Size and checksum are read from the file.
+4. Add the release at the top of `src/pages/changelog.astro`. If the app contacts a new service, add it to `src/pages/privacy.astro`.
+5. Songs shown on the site are in `src/data/tracks.ts`, their covers and the game pictures in `src/assets/art/`.
+6. Replace the captures in `src/assets/app/` if the interface changed (2560 x 1424, `games-tall.png` 2560 x 1800, "Night" theme).
+7. `npm run build`, then `npm test`.
 
 ## The intro
 

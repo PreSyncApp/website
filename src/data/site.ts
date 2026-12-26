@@ -2,14 +2,15 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const version = '2.4.0'
+export const version = '2.5.1'
 export const support = 'https://discord.gg/presync'
+export const github = 'https://github.com/PreSyncApp/desktop'
 export const portal = 'https://discord.com/developers/applications'
 
-// Size and checksum come from the installer itself, so the page can never state a wrong one.
+// People download from the GitHub release. `file` is the same installer on this site: installed copies update from it, and size and checksum come from it, so the page can never state a wrong one.
 const name = `PreSync_${version}_x64-setup.exe`
 const file = readFileSync(join(process.cwd(), 'public/download', name))
-export const download = { href: `/download/${name}`, name, size: `${(file.length / 1e6).toFixed(1)} MB`, bytes: file.length, sha256: createHash('sha256').update(file).digest('hex') }
+export const download = { href: `${github}/releases/download/v${version}/${name}`, file: `/download/${name}`, name, size: `${(file.length / 1e6).toFixed(1)} MB`, bytes: file.length, sha256: createHash('sha256').update(file).digest('hex') }
 
 /** The app's built-in themes, plus the one made for this page. `bg` and the accents are the app's values. */
 export const themes = [

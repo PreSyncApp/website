@@ -4,7 +4,8 @@ import Logo from '../components/Logo.astro'
 import Name from '../assets/brand/name.svg'
 import wordmark from '../assets/brand/wordmark.webp'
 import { Image } from 'astro:assets'
-import { download, support, version } from '../data/site'
+import GitHub from '../components/GitHub.astro'
+import { download, github, support, version } from '../data/site'
 interface Props { title: string; description: string; home?: boolean; index?: boolean }
 const { title, description, home = false, index = true } = Astro.props
 const url = new URL(Astro.url.pathname, Astro.site), og = new URL('/og.jpg', Astro.site)
@@ -46,20 +47,21 @@ const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication'
       <div class="wrap">
         <a class="brand" href={home ? '#main' : '/'} aria-label={home ? 'PreSync, top of the page' : 'PreSync, home'}><Logo size={32} /><Name class="name" width={82.6} height={20.3} /></a>
         <nav aria-label="Main">{links.map(([name, href]) => <a href={href}>{name}</a>)}</nav>
+        <a class="gh" href={github} aria-label="PreSync on GitHub"><GitHub size={22} /></a>
         <a class="btn main slim get" href={home ? '#download' : '/#download'}>Download</a>
         <button class="open" popovertarget="menu" aria-label="Menu"><i></i><i></i></button>
       </div>
     </header>
     <div id="menu" popover>
-      <nav aria-label="Menu">{links.map(([name, href]) => <a href={href}>{name}</a>)}<a href="/docs/">Documentation</a></nav>
-      <a class="btn main" href={home ? '#download' : '/#download'}>Download for Windows</a>
+      <nav aria-label="Menu">{links.map(([name, href]) => <a href={href}>{name}</a>)}<a href="/docs/">Documentation</a><a href={github}>GitHub</a></nav>
+      <a class="btn main" href={download.href}><GitHub />Download from GitHub</a>
     </div>
     <main id="main"><slot /></main>
     <footer>
       <div class="wrap">
         <div class="top">
           <div class="sign"><Image src={wordmark} alt="PreSync" width={260} densities={[1, 2]} /><p class="soft">Your activity. Your identity. Your colors.</p></div>
-          <nav aria-label="Product"><h2>Product</h2><a href={at('features')}>Features</a><a href={at('download')}>Download</a><a href="/changelog/">Changelog</a></nav>
+          <nav aria-label="Product"><h2>Product</h2><a href={at('features')}>Features</a><a href={at('download')}>Download</a><a href="/changelog/">Changelog</a><a href={github}>GitHub</a></nav>
           <nav aria-label="Help"><h2>Help</h2><a href="/docs/">Documentation</a><a href={support}>Support on Discord</a></nav>
           <nav aria-label="Legal"><h2>Legal</h2><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav>
         </div>
@@ -86,7 +88,8 @@ const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication'
   .bar nav { margin-left: auto; display: flex; }
   .bar nav a { padding: 10px 14px; font-size: 15px; color: #c5cad5; text-decoration: none; border-radius: 99px; transition: color 160ms; }
   .bar nav a:hover { color: #fff; }
-  .get { margin-left: 14px; }
+  .gh { display: grid; place-items: center; width: 44px; height: 44px; margin-left: 6px; color: #c5cad5; border-radius: 50%; transition: color 160ms; } .gh:hover { color: #fff; }
+  .get { margin-left: 4px; }
   .open { display: none; flex: none; position: relative; width: 44px; height: 44px; margin-right: -10px; }
   .open i { position: absolute; left: 11px; right: 11px; height: 2px; border-radius: 2px; background: var(--text); top: 17px; transition: transform 280ms var(--ease); } .open i + i { top: 26px; }
   body:has(#menu:popover-open) .open i { transform: translateY(4.5px) rotate(45deg); } body:has(#menu:popover-open) .open i + i { transform: translateY(-4.5px) rotate(-45deg); }
@@ -95,7 +98,7 @@ const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication'
   @starting-style { #menu:popover-open { opacity: 0; transform: translateY(-12px); } }
   #menu nav a { display: block; padding: 13px 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; text-decoration: none; border-bottom: 1px solid var(--line); }
   #menu .btn { width: 100%; margin-top: 24px; }
-  @media (max-width: 899px) { .bar nav { display: none; } .get { margin-left: auto; } .open { display: block; } }
+  @media (max-width: 899px) { .bar nav { display: none; } .gh { margin-left: auto; } .open { display: block; } }
   @media (max-width: 359px) { .get { padding-inline: 12px; } }
 
   footer { border-top: 1px solid var(--line); padding-block: 72px 40px; }

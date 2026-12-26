@@ -1,26 +1,28 @@
 ---
 import Base from '../layouts/Base.astro'
 import { support, version } from '../data/site'
-// Checked against the addresses in the app's source, version 2.4.0.
+// Checked against the addresses in the app's source, version 2.5.0.
 const rows = [
-  ['Apple iTunes Search, then Deezer', 'Track title and artist, to find a public album cover', 'Music, Find album covers'],
-  ['Discord', 'Your application ID, to list the images you uploaded to it', 'Needed for uploaded images'],
+  ['Apple iTunes Search, then Deezer', 'Track title and artist, to find a public album cover and the page of the song', 'Music, Find album covers'],
+  ['Discord', 'Your application ID, if you set one, to list the images you uploaded to it', 'Settings, leave it empty'],
+  ['presync.fun', 'Nothing about you. A few times a day, the app looks for a new version', 'Settings, Automatic updates'],
   ['Discord', 'Nothing about you. Once a week, the app fetches the public list of games', 'Games, Known games'],
   ['roblox.com', 'The number of the experience you play, to get its name, creator and picture', 'Games, Roblox experiences'],
   ['roblox.com', 'Your Roblox user number, to get your public avatar and name', 'Off until you turn it on'],
   ['Apple, Google, Microsoft and Discord', 'Requests for the app and game icons you see in the window', 'Close the window'],
-  ['wsrv.nl', 'The address of an icon you recolor, export or remix', 'Use the original color'],
+  ['wsrv.nl', 'The address of an icon you recolor, export or remix, and of the covers and icons in your recap', 'Use the original color, and do not open Recap'],
+  ['pomf.lain.la, or catbox.moe if it does not work', 'A picture of yours or a gradient, without its name, the first time your activity shows it. Anyone with its address can open it, and PreSync cannot take it back', 'Settings, Put my pictures online'],
   ['Your image host', 'The address of an exported picture, to check that it is there', 'Only if you set a host'],
 ]
 ---
 <Base title="Privacy Policy · PreSync" description="What PreSync keeps on your PC, which services it contacts, what each one receives, and how to turn it off.">
   <article class="wrap doc">
     <h1>Privacy</h1>
-    <p class="lead">PreSync has no account, no telemetry and no ads. What you set up stays on your PC. This page names every service the app contacts.</p>
-    <p class="small soft date">Last updated 25 December 2026, for version {version}.</p>
+    <p class="lead">PreSync has no account, no telemetry and no ads. What you set up stays on your PC, except the pictures your activity shows. This page names every service the app contacts.</p>
+    <p class="small soft date">Last updated 26 December 2026, for version {version}.</p>
 
     <h2>What stays on your PC</h2>
-    <p>Your settings, designs, images, presets, log and the covers it already found are in <code>%APPDATA%\app.presync.studio</code>. You can back them up, restore them or erase everything from Settings.</p>
+    <p>Your settings, designs, images, presets, log, the covers it already found and the numbers of your weekly recap are in <code>%APPDATA%\app.presync.studio</code>. You can back them up, restore them or erase everything from Settings.</p>
 
     <h2>What your activity shows</h2>
     <p>PreSync passes your activity to the Discord app on your PC. Discord then shows it to the people who can see your profile, under Discord’s own privacy policy. That is the purpose of the app, and one switch in its title bar turns it off.</p>
@@ -37,11 +39,18 @@ const rows = [
     <h2>Music in your browser</h2>
     <p>Media played in a browser stays hidden unless it comes from a recognized music site. You can change this under Music.</p>
 
+    <h2>Your apps</h2>
+    <p>Apps stay hidden until you turn them on. PreSync recognizes them by their program, and streaming sites by the name of the site in the browser’s title. It never shows or keeps the name of a file, project or video.</p>
+
+    <h2>Your recap</h2>
+    <p>The songs, artists, games and times of the last seven days are counted on your PC and never sent. Older days are deleted. Nothing is counted while your activity is hidden or off.</p>
+    <p>People who click “Listen to this song” on your card open song.link, which has its own privacy policy.</p>
+
     <h2>Roblox</h2>
     <p>PreSync finds the number of the experience in Roblox’s own log on your PC and keeps nothing else from it.</p>
 
     <h2>This website</h2>
-    <p>presync.fun sets no cookies, has no analytics and loads nothing from other sites. The company that hosts it may keep ordinary server logs. Links to Discord lead to Discord’s own site.</p>
+    <p>presync.fun sets no cookies, has no analytics and loads nothing from other sites. The company that hosts it may keep ordinary server logs. Links to Discord and GitHub lead to their own sites. The installer is downloaded from GitHub.</p>
 
     <h2>Questions</h2>
     <p>Ask on <a class="link" href={support}>the PreSync Discord server</a>.</p>

@@ -1,0 +1,29 @@
+---
+// What came with 2.5.0. The picture is one the app made.
+import { Image } from 'astro:assets'
+import recap from '../assets/app/recap.png'
+const rows = [
+  ['One activity that changes.', 'Let your game, your music and your app take turns, every 10 seconds or more. A second line can change the same way: the artist, then your time, then your own words.'],
+  ['Your apps too.', 'Photoshop, Blender, Visual Studio Code, Netflix and 22 more, each with its own design. Off until you want it, and never with the name of a file or a video.'],
+  ['“Listen to this song.”', 'A button under your music. Your friends click it, and the song opens on the service they use.'],
+  ['Hidden when you want.', 'Press Ctrl + Alt + H, even in a game. Your activity is gone for 15 minutes, an hour or as long as you choose, then it comes back by itself.'],
+]
+---
+<section class="more" id="recap" aria-labelledby="more-title">
+  <div class="wrap">
+    <div class="art rise"><Image src={recap} alt="A weekly recap made by PreSync: 4 hours 57 minutes of music and 9 hours 24 minutes of games, with 4 Raws by EsDeeKid as top song and Fortnite as top game." widths={[480, 760, 1200]} sizes="(max-width: 899px) 92vw, 560px" quality={86} /></div>
+    <div>
+      <h2 id="more-title">Your week. <span>In one picture.</span></h2>
+      <p class="lead">Top songs, top artists, top games and your hours. PreSync counts them on your PC and draws a picture to share. The numbers never leave it.</p>
+      <dl>{rows.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    </div>
+  </div>
+</section>
+<style>
+  .more { padding-block: clamp(80px, 11vw, 170px); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px clamp(40px, 6vw, 96px); align-items: center; }
+  .art :global(img) { width: 100%; height: auto; border-radius: 28px; box-shadow: 0 0 0 1px #ffffff1f, 0 40px 70px -18px #000000e6; }
+  .lead { margin-top: 24px; } dl { margin-top: 40px; } dl div { padding: 18px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; margin-bottom: 4px; } dd { color: var(--soft); font-size: 16px; text-wrap: pretty; }
+  @media (max-width: 899px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>

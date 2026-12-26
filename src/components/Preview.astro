@@ -1,22 +1,26 @@
 ---
-// The app's window, with its real menu. The seven buttons lie exactly over the menu drawn in the captures.
+// The app's window, with its real menu. The nine buttons lie exactly over the menu drawn in the captures.
 import { Image } from 'astro:assets'
+import apps from '../assets/app/apps.png'
 import games from '../assets/app/games.png'
 import home from '../assets/app/home.png'
 import library from '../assets/app/library.png'
 import music from '../assets/app/music.png'
 import presets from '../assets/app/presets.png'
+import recap from '../assets/app/recap-page.png'
 import settings from '../assets/app/settings.png'
 import studio from '../assets/app/studio.png'
 // Name, capture, where the word sits in the 1280 px wide window, and what the page is for.
 const pages = [
-  ['Home', home, 420, 'What is live right now, and whether Discord really received it.'],
-  ['Music', music, 487, 'The track, its cover and its position, read straight from Windows.'],
-  ['Games', games, 556, 'What is running, and a design of its own for every game.'],
-  ['Library', library, 630, 'The official icons of 246 apps and games, in any color you like.'],
-  ['Studio', studio, 701, 'Text, images, timers and buttons, next to a live Discord preview.'],
-  ['Presets', presets, 773, 'Save a design, share it, and bring it back with one click.'],
-  ['Settings', settings, 851, 'Connection checks, appearance, startup, backup and reset.'],
+  ['Home', home, 358, 'What is live right now, and whether Discord really received it.'],
+  ['Music', music, 424, 'The track, its cover and its position, read straight from Windows.'],
+  ['Games', games, 493, 'What is running, and a design of its own for every game.'],
+  ['Apps', apps, 560, 'Photoshop, Blender, Netflix and more, each with its own design.'],
+  ['Library', library, 627, 'The official icons of 271 apps and games, in any color you like.'],
+  ['Studio', studio, 698, 'Text, images, timers and buttons, next to a live Discord preview.'],
+  ['Presets', presets, 770, 'Save a design, share it, and bring it back with one click.'],
+  ['Recap', recap, 841, 'Your top songs, artists and games of the week, in one picture.'],
+  ['Settings', settings, 915, 'Connection checks, appearance, startup, backup and reset.'],
 ] as const
 ---
 <section class="preview" id="preview">
@@ -83,13 +87,14 @@ const pages = [
     .preview:not(.used) .tabs button::before { animation: hint 5.4s calc(var(--x) * 0) ease-in-out 3; }
     .preview:not(.used) .tabs button:nth-child(2)::before { animation-delay: 160ms; } .preview:not(.used) .tabs button:nth-child(3)::before { animation-delay: 320ms; } .preview:not(.used) .tabs button:nth-child(4)::before { animation-delay: 480ms; }
     .preview:not(.used) .tabs button:nth-child(5)::before { animation-delay: 640ms; } .preview:not(.used) .tabs button:nth-child(6)::before { animation-delay: 800ms; } .preview:not(.used) .tabs button:nth-child(7)::before { animation-delay: 960ms; }
+    .preview:not(.used) .tabs button:nth-child(8)::before { animation-delay: 1120ms; } .preview:not(.used) .tabs button:nth-child(9)::before { animation-delay: 1280ms; }
     @keyframes hint { 0%, 24%, 100% { opacity: 0; } 10% { opacity: 0.13; } }
   }
   /* A phone shows the middle of the window at a readable size, and its menu as a row below. */
   @media (max-width: 899px) {
     .window { aspect-ratio: 0.93; } .page { display: none; overflow: hidden; }
     .page :global(img) { position: absolute; height: 100%; width: auto; max-width: none; left: 50%; transform: translateX(-50%); }
-    #page-Studio :global(img) { left: 0; transform: none; } #page-Settings :global(img) { left: 0; transform: translateX(-17.5%); } #page-Library :global(img), #page-Presets :global(img), #page-Games :global(img), #page-Music :global(img) { left: 0; transform: none; }
+    #page-Studio :global(img) { left: 0; transform: none; } #page-Settings :global(img) { left: 0; transform: translateX(-17.5%); } #page-Apps :global(img), #page-Recap :global(img), #page-Library :global(img), #page-Presets :global(img), #page-Games :global(img), #page-Music :global(img) { left: 0; transform: none; }
     .tabs { position: static; height: auto; display: flex; gap: 6px; margin: 22px calc(var(--gut) * -1) 0; padding: 4px var(--gut); overflow-x: auto; scrollbar-width: none; }
     .tabs button { position: static; width: auto; height: 44px; flex: none; transform: none; padding: 0 17px; border-radius: 99px; background: var(--fill); font-size: 15px; font-weight: 500; }
     .tabs button span { position: static; width: auto; height: auto; clip-path: none; } .tabs button::before { display: none; }

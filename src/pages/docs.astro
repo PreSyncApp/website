@@ -1,32 +1,33 @@
 ---
 import Base from '../layouts/Base.astro'
-import { download, portal, support } from '../data/site'
+import { download, github, portal, support } from '../data/site'
 ---
 <Base title="Documentation · PreSync" description="Set up PreSync, connect it to Discord, and learn how images, players and games work.">
   <article class="wrap doc">
     <h1>Documentation</h1>
     <p class="lead">Set up PreSync once, then forget about it. The rest of this page is for the day you want to know more.</p>
-    <nav class="toc" aria-label="On this page"><a href="#setup">Set up</a><a href="#images">Images on Discord</a><a href="#players">Music players</a><a href="#games">Games</a><a href="#limits">Limits</a><a href="#help">Troubleshooting</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#setup">Set up</a><a href="#images">Images on Discord</a><a href="#players">Music players</a><a href="#games">Games</a><a href="#apps">Apps</a><a href="#turns">Taking turns</a><a href="#hide">Hiding</a><a href="#recap">Recap</a><a href="#limits">Limits</a><a href="#help">Troubleshooting</a></nav>
 
     <h2 id="setup">Set up PreSync</h2>
     <ol>
-      <li><strong>Install it.</strong> <a class="link" href={download.href} download>Download {download.name}</a> and run it. It installs for your Windows user only and needs no administrator rights. The installer is not code-signed yet, so Windows may show a SmartScreen notice.</li>
-      <li><strong>Create a free Discord application.</strong> Open the <a class="link" href={portal}>Discord Developer Portal</a> and choose New Application. Discord only accepts Rich Presence from a registered application, and its name is what people see by default.</li>
-      <li><strong>Copy its Application ID.</strong> It is on the General Information page. It is a public number, not a password, and PreSync never asks for a token.</li>
-      <li><strong>Paste it on PreSync’s Home page</strong> and choose Connect.</li>
+      <li><strong>Install it.</strong> <a class="link" href={download.href}>Download {download.name}</a> from <a class="link" href={`${github}/releases/latest`}>GitHub</a> and run it. It installs for your Windows user only and needs no administrator rights. The installer has no Windows code signature yet, so Windows may show a SmartScreen notice.</li>
       <li><strong>Keep the Discord desktop app open.</strong> The browser version cannot show Rich Presence. In Discord, “Share your detected activities with others” must be on, under Activity Privacy.</li>
     </ol>
+    <p>That is all. Later versions install themselves once you close the window, unless you turn this off in Settings.</p>
+    <h3 id="own-app">With a Discord application of your own</h3>
+    <p>PreSync comes with a Discord application, so this is optional. With your own, your activity gets another default name, and you can keep your pictures at Discord. Open the <a class="link" href={portal}>Discord Developer Portal</a>, choose New Application, copy the Application ID from General Information and paste it in PreSync’s Settings. It is a public number, not a password, and PreSync never asks for a token.</p>
     <h3>Coming from PRESENCE 1.0</h3>
     <p>PreSync is the same app under its new name, installed beside the old one. On its first launch it copies your application ID, designs, images and presets, and leaves the old data as it is. Quit PRESENCE and uninstall it, otherwise both apps send an activity.</p>
 
     <h2 id="images">Images on Discord</h2>
-    <p>Discord cannot read files on your PC, so every image needs a public address. PreSync tries these, in order:</p>
+    <p>Discord cannot read files on your PC, so every image needs a public address. PreSync takes care of it by itself. It uses the first of these that works:</p>
     <ol>
-      <li><strong>An image you uploaded to your Discord application.</strong> In the Library, Export for Discord saves the files with the right names, ready to upload.</li>
+      <li><strong>An image you uploaded to a Discord application of your own.</strong> In the Library, Export for Discord saves the files with the right names, ready to upload.</li>
       <li><strong>Your own image host,</strong> if you set one in Settings and the picture is really there. PreSync loads it once to check.</li>
-      <li><strong>The icon’s own public address,</strong> for library logos. Any plain color works at once. A gradient shows as a plain color until you upload it.</li>
+      <li><strong>The icon’s own public address,</strong> for library logos. Any plain color works at once.</li>
+      <li><strong>A free image host,</strong> for your own pictures and for gradients. PreSync uploads one the first time your activity shows it, to pomf.lain.la, or to catbox.moe if that does not work.</li>
     </ol>
-    <p>Your own pictures need the first or the second way. The app says so wherever it applies.</p>
+    <p>Anyone with the address of an uploaded picture can open it, and PreSync cannot take it back. To keep your pictures away from these hosts, turn off “Put my pictures online” in Settings and use one of the first two ways.</p>
 
     <h2 id="players">Music players</h2>
     <p>PreSync reads what players report to Windows. Most do it by themselves, web players in a browser tab included. These need a small plugin, and the Music page tells you when it sees one of them open:</p>
@@ -34,14 +35,26 @@ import { download, portal, support } from '../data/site'
       <thead><tr><th scope="col">Player</th><th scope="col">What to add</th></tr></thead>
       <tbody><tr><td>VLC 3</td><td>vlc-win10smtc plugin</td></tr><tr><td>MusicBee</td><td>mb_MediaControl plugin</td></tr><tr><td>foobar2000</td><td>foo_mediacontrol component</td></tr><tr><td>AIMP</td><td>Windows Media Control plugin</td></tr><tr><td>Winamp</td><td>gen_smtc plugin</td></tr><tr><td>iTunes</td><td>iTunes-SMTC helper</td></tr></tbody>
     </table></div>
-    <h3>The “Get this Status” button</h3>
-    <p>Music activities carry a button that leads to presync.fun. Other people see it, you do not. Turn it off on the Music page. A design with two buttons of its own keeps them.</p>
+    <h3>The buttons under your music</h3>
+    <p>“Listen to this song” opens the song on the service the other person uses, through song.link. It appears once PreSync has found the song in Apple’s or Deezer’s catalog. “Get this Status” leads to presync.fun. Other people see them, you do not. Turn either off on the Music page. Discord allows two buttons, so the ones in your design come first.</p>
 
     <h2 id="games">Games</h2>
     <p>When a program starts or comes to the front, PreSync compares it with your own list, its library, the games your launchers installed and Discord’s public list. If only the file name matches, it asks you first and keeps your answer.</p>
     <p>Not recognized? Choose Add game on the Games page. You can link a program, or show a game by hand. Teamfight Tactics and Chess.com always need this, because they have no program of their own.</p>
     <h3>Roblox</h3>
     <p>PreSync finds the number of your experience in Roblox’s own log on your PC and asks roblox.com for its name, creator and picture. Your avatar and username stay off until you turn them on, because everyone who sees your activity sees them.</p>
+
+    <h2 id="apps">Apps</h2>
+    <p>Turn on the Apps page to show Photoshop, Blender, Visual Studio Code and other programs while they are open. Netflix, YouTube, Disney+, Prime Video, Crunchyroll and Twitch are recognized by the name of the site in the browser’s title. The name of a file, project or video is never shown. Games and music come first.</p>
+
+    <h2 id="turns">Taking turns</h2>
+    <p>Discord shows one PreSync activity at a time. In Settings, under What to show, choose Take turns: your game, your music and your app then follow each other. Change every sets the pace, from 10 seconds to an hour. In the Studio, Add another second line gives a design several texts that change at the same pace.</p>
+
+    <h2 id="hide">Hiding</h2>
+    <p>Press <code>Ctrl</code> + <code>Alt</code> + <code>H</code> anywhere, use the eye in the title bar, or the tray menu. Nothing is sent or counted until the time you chose is over, or until you press it again. Change the keys and the time in Settings.</p>
+
+    <h2 id="recap">Recap</h2>
+    <p>PreSync counts the songs, artists and games of the last seven days on your PC. The Recap page shows them and draws a picture you can copy or save. You can erase the numbers or turn the counting off there.</p>
 
     <h2 id="limits">Limits</h2>
     <p>Discord decides these, for every app:</p>
@@ -55,7 +68,7 @@ import { download, portal, support } from '../data/site'
 
     <h2 id="help">Troubleshooting</h2>
     <h3>Nothing shows on my profile</h3>
-    <p>Open Settings in PreSync. The Discord section checks the application ID, the connection and the last activity one by one. Check that the Discord desktop app is open and that activity sharing is on.</p>
+    <p>Open Settings in PreSync. The Discord section checks the application, the connection and the last activity one by one. Check that the Discord desktop app is open and that activity sharing is on.</p>
     <h3>My web player is not recognized</h3>
     <p>Windows only reports the title of the visible tab. Bring the player’s tab to the front of its window once.</p>
     <h3>There is no progress bar</h3>
@@ -63,9 +76,10 @@ import { download, portal, support } from '../data/site'
     <h3>Something else</h3>
     <p>Ask on <a class="link" href={support}>the PreSync Discord server</a>. Exporting the log from Settings helps to find the cause.</p>
     <h3>Keyboard</h3>
-    <p><code>Ctrl</code> + <code>1</code> to <code>7</code> open the seven pages of the app.</p>
+    <p><code>Ctrl</code> + <code>1</code> to <code>9</code> open the nine pages of the app.</p>
   </article>
 </Base>
 <style>
+  ol + p { margin-top: 18px; }
   .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; } .toc a { padding: 10px 17px; border-radius: 99px; background: var(--fill); font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms; } .toc a:hover { background: var(--fill2); }
 </style>
