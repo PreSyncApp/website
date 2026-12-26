@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import Logo from '../components/Logo.astro'
+import Name from '../assets/brand/name.svg'
 import wordmark from '../assets/brand/wordmark.webp'
 import { Image } from 'astro:assets'
 import { download, support, version } from '../data/site'
@@ -43,7 +44,7 @@ const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication'
     <a class="skip" href="#main">Skip to content</a>
     <header class="bar">
       <div class="wrap">
-        <a class="brand" href={home ? '#main' : '/'} aria-label={home ? 'PreSync, top of the page' : 'PreSync, home'}><Logo size={32} />PreSync</a>
+        <a class="brand" href={home ? '#main' : '/'} aria-label={home ? 'PreSync, top of the page' : 'PreSync, home'}><Logo size={32} /><Name class="name" width={82.6} height={20.3} /></a>
         <nav aria-label="Main">{links.map(([name, href]) => <a href={href}>{name}</a>)}</nav>
         <a class="btn main slim get" href={home ? '#download' : '/#download'}>Download</a>
         <button class="open" popovertarget="menu" aria-label="Menu"><i></i><i></i></button>
@@ -81,12 +82,12 @@ const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication'
   @supports (animation-timeline: scroll()) { .bar::before { animation: solid linear both; animation-timeline: scroll(); animation-range: 20px 160px; } }
   @keyframes solid { from { opacity: 0; } }
   .bar .wrap { position: relative; height: 100%; display: flex; align-items: center; gap: 8px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; border-radius: 8px; }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; border-radius: 8px; }
   .bar nav { margin-left: auto; display: flex; }
   .bar nav a { padding: 10px 14px; font-size: 15px; color: #c5cad5; text-decoration: none; border-radius: 99px; transition: color 160ms; }
   .bar nav a:hover { color: #fff; }
   .get { margin-left: 14px; }
-  .open { display: none; position: relative; width: 44px; height: 44px; margin-right: -10px; }
+  .open { display: none; flex: none; position: relative; width: 44px; height: 44px; margin-right: -10px; }
   .open i { position: absolute; left: 11px; right: 11px; height: 2px; border-radius: 2px; background: var(--text); top: 17px; transition: transform 280ms var(--ease); } .open i + i { top: 26px; }
   body:has(#menu:popover-open) .open i { transform: translateY(4.5px) rotate(45deg); } body:has(#menu:popover-open) .open i + i { transform: translateY(-4.5px) rotate(-45deg); }
   #menu { inset: var(--nav) 0 auto; width: 100%; max-height: calc(100dvh - var(--nav)); margin: 0; border: 0; padding: 12px var(--gut) 32px; background: var(--bg); color: var(--text); box-shadow: 0 1px 0 var(--line), 0 40px 80px #000c; opacity: 0; transform: translateY(-12px); transition: opacity 220ms, transform 320ms var(--ease), display 320ms allow-discrete, overlay 320ms allow-discrete; }
@@ -95,6 +96,7 @@ const facts = { '@context': 'https://schema.org', '@type': 'SoftwareApplication'
   #menu nav a { display: block; padding: 13px 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; text-decoration: none; border-bottom: 1px solid var(--line); }
   #menu .btn { width: 100%; margin-top: 24px; }
   @media (max-width: 899px) { .bar nav { display: none; } .get { margin-left: auto; } .open { display: block; } }
+  @media (max-width: 359px) { .get { padding-inline: 12px; } }
 
   footer { border-top: 1px solid var(--line); padding-block: 72px 40px; }
   .top { display: grid; grid-template-columns: 1fr repeat(3, auto); gap: 48px clamp(40px, 7vw, 112px); }
